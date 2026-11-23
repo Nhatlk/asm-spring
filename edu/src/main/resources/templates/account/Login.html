@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{auth.login.title}">Đăng nhập</title>
+  </head>
+  <body>
+    <section>
+      <div class="row justify-content-center my-4">
+        <div class="col-md-5">
+          <div class="card shadow-sm border-0 p-4 bg-white">
+            <h3 class="fw-bold text-primary text-center mb-3" th:text="#{auth.login.title}">Đăng Nhập</h3>
+
+            <!-- Thông báo khi đăng ký thành công chuyển sang -->
+            <div th:if="${successMessage != null}" class="alert alert-success small py-2 text-center" th:text="${successMessage}"></div>
+
+            <!-- Thông báo lỗi sai mật khẩu hoặc tài khoản bị khóa -->
+            <div th:if="${error != null}" class="alert alert-danger small py-2 text-center" th:text="${error}"></div>
+
+            <form th:action="@{/auth/login}" method="post">
+              <div class="mb-3">
+                <label class="form-label fw-bold">Tên đăng nhập</label>
+                <input type="text" name="username" th:value="${username}" class="form-control" placeholder="Nhập username (VD: student, admin)" required />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu (Mặc định: 123456)" required />
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mt-2" th:text="#{menu.login}">Đăng nhập</button>
+            </form>
+
+            <div class="text-center mt-3 small">Chưa có tài khoản? <a th:href="@{/account/sign-up}" class="fw-bold text-decoration-none" th:text="#{menu.register}">Đăng ký ngay</a></div>
+
+            <!-- Gợi ý tài khoản test nhanh cho Giảng viên chấm bài -->
+            <div class="mt-4 p-2 bg-light rounded border small text-muted">
+              <strong>Tài khoản mẫu (Mật khẩu: 123456):</strong><br />
+              • Sinh viên: <code>student</code> | Admin: <code>admin</code> | Bị khóa: <code>locked</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
