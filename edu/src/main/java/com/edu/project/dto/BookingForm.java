@@ -1,4 +1,4 @@
-package com.edu.project.entity;
+package com.edu.project.dto;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;

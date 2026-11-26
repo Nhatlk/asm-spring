@@ -1,0 +1,55 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{auth.register.title}">Đăng ký tài khoản</title>
+  </head>
+  <body>
+    <section>
+      <div class="row justify-content-center my-3">
+        <div class="col-md-6">
+          <div class="card shadow-sm border-0 p-4 bg-white">
+            <h3 class="fw-bold text-primary text-center mb-3" th:text="#{auth.register.title}">Đăng Ký Tài Khoản</h3>
+
+            <form th:action="@{/account/sign-up}" th:object="${account}" method="post" novalidate>
+              <div class="mb-3">
+                <label class="form-label fw-bold">Tên đăng nhập (Username) <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{username}" class="form-control" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''" placeholder="VD: sinhvien01" />
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{fullname}" class="form-control" th:classappend="${#fields.hasErrors('fullname')} ? 'is-invalid' : ''" placeholder="VD: Nguyễn Văn A" />
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullname')}" th:errors="*{fullname}"></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Địa chỉ Email <span class="text-danger">*</span></label>
+                <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" placeholder="VD: sinhvien@fpt.edu.vn" />
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Mật khẩu <span class="text-danger">*</span></label>
+                  <input type="password" th:field="*{password}" class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''" placeholder="Tối thiểu 6 ký tự" />
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                  <input type="password" name="confirmPassword" class="form-control" th:classappend="${confirmError != null} ? 'is-invalid' : ''" placeholder="Nhập lại mật khẩu" />
+                  <div class="invalid-feedback d-block" th:if="${confirmError != null}" th:text="${confirmError}"></div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-success w-100 fw-bold py-2 mt-2" th:text="#{menu.register}">Đăng ký</button>
+            </form>
+
+            <div class="text-center mt-3 small">Đã có tài khoản? <a th:href="@{/auth/login}" class="fw-bold text-decoration-none" th:text="#{menu.login}">Đăng nhập ngay</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

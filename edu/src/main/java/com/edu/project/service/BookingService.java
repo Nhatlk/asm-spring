@@ -1,9 +1,12 @@
 package com.edu.project.service;
 
-import com.edu.project.entity.BookingForm;
+import com.edu.project.dto.BookingForm;
 import com.edu.project.entity.BookingRecord;
 import com.edu.project.entity.Consultant;
 import com.edu.project.entity.ConsultationPackage;
+import com.edu.project.service.mail.MailService;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,6 +30,9 @@ public class BookingService {
     BookingService(ConsultationService cs){
       this.consultationService = cs;
     }
+
+    @Autowired
+    private MailService mailService;
 
     // Tạo sẵn 1 lịch mẫu để trang /booking/list có sẵn dữ liệu khi mới vào
     public List<BookingRecord> getAllBookings() {

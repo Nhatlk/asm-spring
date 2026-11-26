@@ -1,6 +1,6 @@
 package com.edu.project.controller;
 
-import com.edu.project.entity.BookingForm;
+import com.edu.project.dto.BookingForm;
 import com.edu.project.entity.Consultant;
 import com.edu.project.entity.ConsultationPackage;
 import com.edu.project.service.BookingService;
