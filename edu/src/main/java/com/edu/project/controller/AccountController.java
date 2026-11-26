@@ -47,9 +47,21 @@ public class AccountController {
             return "account/login";
         }
 
+
         // Lưu thông tin tài khoản vào Session
         session.setAttribute("currentUser", acc);
         redirectAttributes.addFlashAttribute("successMessage", "Xin chào, " + acc.getFullname() + "!");
+
+
+
+        // Nếu trước đó bị Interceptor chặn lại tại một URL bảo mật, quay lại đúng URL đó
+        String securityUri = (String) session.getAttribute("securityUri");
+        if (securityUri != null) {
+            session.removeAttribute("securityUri");
+            return "redirect:" + securityUri;
+        }
+
+
         return "redirect:/home/index";
     }
 
