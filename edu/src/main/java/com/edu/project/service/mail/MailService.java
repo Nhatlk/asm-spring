@@ -2,7 +2,7 @@ package com.edu.project.service.mail;
 
 import com.edu.project.dto.MailInfo;
 import com.edu.project.entity.Account;
-import com.edu.project.entity.BookingRecord;
+import com.edu.project.dto.BookingRecord;
 
 import jakarta.mail.MessagingException;
 

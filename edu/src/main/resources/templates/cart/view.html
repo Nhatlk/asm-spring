@@ -1,0 +1,71 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Giỏ Đặt Lịch Tư Vấn</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">🛒 Giỏ Đặt Lịch Của Bạn</h3>
+        <a th:href="@{/consultation/list}" class="btn btn-outline-primary btn-sm">+ Chọn thêm gói tư vấn</a>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+      <!-- Khi giỏ trống -->
+      <div th:if="${#lists.isEmpty(cartItems)}" class="card border-0 shadow-sm p-5 text-center bg-white">
+        <p class="text-muted fs-5 mb-3">Giỏ đặt lịch của bạn đang trống.</p>
+        <div>
+          <a th:href="@{/consultation/list}" class="btn btn-primary">Khám phá các gói tư vấn ngay</a>
+        </div>
+      </div>
+
+      <!-- Khi giỏ có dữ liệu -->
+      <div th:unless="${#lists.isEmpty(cartItems)}" class="card border-0 shadow-sm bg-white p-4">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Gói tư vấn</th>
+                <th>Thời lượng</th>
+                <th>Đơn giá</th>
+                <th style="width: 140px">Số buổi</th>
+                <th>Thành tiền</th>
+                <th class="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${cartItems}">
+                <td class="fw-semibold" th:text="${item.packageName}"></td>
+                <td><span class="badge bg-info text-dark" th:text="${item.durationMinutes + ' phút'}"></span></td>
+                <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                <td>
+                  <form th:action="@{/cart/update}" method="post" class="d-flex">
+                    <input type="hidden" name="packageId" th:value="${item.packageId}" />
+                    <input type="number" name="quantity" th:value="${item.quantity}" min="1" max="10" class="form-control form-control-sm text-center" onchange="this.form.submit()" />
+                  </form>
+                </td>
+                <td class="fw-bold text-primary" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                <td class="text-end">
+                  <a th:href="@{|/cart/remove/${item.packageId}|}" class="btn btn-sm btn-outline-danger">Xóa</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
+          <a th:href="@{/cart/clear}" class="btn btn-outline-secondary btn-sm">Xóa toàn bộ giỏ</a>
+          <div class="text-end">
+            <div class="mb-2">Tổng số buổi: <strong th:text="${totalCount}"></strong> | Tổng thanh toán: <strong class="fs-5 text-danger" th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}"></strong></div>
+            <form th:action="@{/booking/checkout}" method="post" class="d-flex justify-content-end gap-2 mt-2">
+              <input type="text" name="note" class="form-control form-control-sm w-50" placeholder="Ghi chú chung cho lịch đặt (tùy chọn)..." />
+              <button type="submit" class="btn btn-success fw-bold px-4">Xác nhận đặt lịch →</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

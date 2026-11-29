@@ -16,20 +16,20 @@
             <!-- Thông báo lỗi sai mật khẩu hoặc tài khoản bị khóa -->
             <div th:if="${error != null}" class="alert alert-danger small py-2 text-center" th:text="${error}"></div>
 
-
             <div th:if="${param.message != null}" class="alert alert-warning small py-2 text-center" th:text="${param.message}"></div>
-            
+
             <form th:action="@{/auth/login}" method="post">
-              <div class="mb-3">
-                <label class="form-label fw-bold">Tên đăng nhập</label>
-                <input type="text" name="username" th:value="${username}" class="form-control" placeholder="Nhập username (VD: student, admin)" required />
-              </div>
+              <label class="form-label fw-bold">Email (hoặc Tên đăng nhập)</label>
+              <input type="text" name="username" th:value="${savedUsername}" class="form-control" placeholder="Nhập email (VD: student@fpt.edu.vn)" required />
 
               <div class="mb-3">
                 <label class="form-label fw-bold">Mật khẩu</label>
-                <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu (Mặc định: 123456)" required />
+                <input type="password" name="password" th:value="${savedPassword}" class="form-control" placeholder="Nhập mật khẩu (Mặc định: 123456)" required />
               </div>
-
+              <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="rememberMe" name="remember" value="true" th:checked="${savedUsername != null and !#strings.isEmpty(savedUsername)}" />
+                <label class="form-check-label small text-muted" for="rememberMe">Ghi nhớ đăng nhập (10 ngày)</label>
+              </div>
               <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mt-2" th:text="#{menu.login}">Đăng nhập</button>
             </form>
 
@@ -37,7 +37,8 @@
 
             <!-- Gợi ý tài khoản test nhanh cho Giảng viên chấm bài -->
             <div class="mt-4 p-2 bg-light rounded border small text-muted">
-              <strong>Tài khoản mẫu (Mật khẩu: 123456):</strong><br />
+              <strong>data testing:</strong>
+              <strong>admin@fpt.edu.vn - nhatnm@fpt.edu.vn - dungpm@fpt.edu.vn (Mật khẩu: 123456):</strong><br />
               • Sinh viên: <code>student</code> | Admin: <code>admin</code> | Bị khóa: <code>locked</code>
             </div>
           </div>

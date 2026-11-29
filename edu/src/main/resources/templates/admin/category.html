@@ -1,0 +1,68 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Quản lý Loại tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <!-- Thanh chuyển nhanh các mục Admin -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Quản Trị: Loại Tư Vấn</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-outline-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-outline-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-outline-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+      <div class="row g-4">
+        <!-- Form thêm / sửa -->
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 p-3 bg-white">
+            <h6 class="fw-bold mb-3" th:text="${categoryForm.id != null} ? 'Cập nhật loại tư vấn' : 'Thêm loại tư vấn mới'"></h6>
+            <form th:action="@{/admin/category/save}" th:object="${categoryForm}" method="post">
+              <input type="hidden" th:field="*{id}" />
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Tên loại tư vấn <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{name}" class="form-control" placeholder="VD: Định hướng nghề nghiệp IT" required />
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">Lưu lại</button>
+                <a th:href="@{/admin/category}" class="btn btn-outline-secondary btn-sm">Làm mới</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bảng danh sách -->
+        <div class="col-md-8">
+          <div class="card shadow-sm border-0 bg-white">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th style="width: 80px">Mã</th>
+                  <th>Tên loại tư vấn</th>
+                  <th class="text-end" style="width: 160px">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="c : ${categories}">
+                  <td class="fw-bold" th:text="${c.id}"></td>
+                  <td th:text="${c.name}"></td>
+                  <td class="text-end">
+                    <a th:href="@{/admin/category(editId=${c.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                    <a th:href="@{|/admin/category/delete/${c.id}|}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc muốn xóa loại tư vấn này?');">Xóa</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

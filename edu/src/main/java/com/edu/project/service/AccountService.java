@@ -1,37 +1,59 @@
 package com.edu.project.service;
+
 import com.edu.project.entity.Account;
+import com.edu.project.repo.accountRepo.AccountRepository;
+import com.edu.project.service.mail.MailService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class AccountService {
 
-    private final List<Account> accounts = new ArrayList<>();
+    @Autowired
+    private AccountRepository accountRepository;
 
-    public AccountService() {
-        // Khởi tạo sẵn các tài khoản mẫu theo đúng 3 vai trò của dự án
-        accounts.add(new Account("admin", "123456", "Quản Trị Viên Hệ Thống", "admin@fpt.edu.vn", "ADMIN", true));
-        accounts.add(new Account("consultant", "123456", "ThS. Nguyễn Văn An", "annv@fpt.edu.vn", "CONSULTANT", true));
-        accounts.add(new Account("student", "123456", "Nguyễn Minh Nhật", "nhatnm@fpt.edu.vn", "STUDENT", true));
-        accounts.add(new Account("locked", "123456", "Tài Khoản Bị Khóa", "locked@fpt.edu.vn", "STUDENT", false));
+    @Autowired
+    private MailService mailService;
+
+    public List<Account> findAll() {
+        return accountRepository.findAll();
     }
 
-    public Account findByUsername(String username) {
-        return accounts.stream()
-                .filter(a -> a.getUsername().equalsIgnoreCase(username))
-                .findFirst()
-                .orElse(null);
+    public Account findById(Integer id) {
+        return accountRepository.findById(id).orElse(null);
+    }
+
+    public Account findByEmail(String username) {
+        return accountRepository.findByEmail(username).orElse(null);
     }
 
     public boolean existsByUsername(String username) {
-        return findByUsername(username) != null;
+        return accountRepository.existsByUsername(username);
     }
 
-    public void registerNewStudent(Account account) {
+    public boolean existsByEmail(String email) {
+        return accountRepository.existsByEmail(email);
+    }
+
+    public Account login(String loginInput, String password) {
+    Account acc = accountRepository.findByUsernameOrEmail(loginInput, loginInput).orElse(null);
+    if (acc != null && acc.getPassword().equals(password)) {
+        return acc;
+    }
+    return null;
+}
+
+    public Account registerNewStudent(Account account) {
         account.setRole("STUDENT");
         account.setActive(true);
-        accounts.add(account);
+        Account saved = accountRepository.save(account);
+        mailService.sendWelcomeAccount(saved);
+        return saved;
+    }
+
+    public Account save(Account account) {
+        return accountRepository.save(account);
     }
 }

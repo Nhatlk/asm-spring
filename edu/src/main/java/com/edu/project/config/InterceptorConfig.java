@@ -10,28 +10,27 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class InterceptorConfig implements WebMvcConfigurer {
 
-    @Autowired
-    private AuthInterceptor authInterceptor;
+        @Autowired
+        private AuthInterceptor authInterceptor;
 
-    @Autowired
-    private LogInterceptor logInterceptor;
+        @Autowired
+        private LogInterceptor logInterceptor;
 
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        // 1. Ghi log toàn bộ thao tác đặt lịch, tài khoản, quản trị
-        registry.addInterceptor(logInterceptor)
-                .addPathPatterns("/booking/**", "/account/**", "/admin/**");
+        @Override
+        public void addInterceptors(InterceptorRegistry registry) {
+                // 1. Đăng ký LogInterceptor chạy trước để ghi nhận request
+                registry.addInterceptor(logInterceptor)
+                                .addPathPatterns("/booking/**", "/account/**", "/consultant/**", "/admin/**");
 
-        // 2. Chặn kiểm tra đăng nhập & phân quyền
-        registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/booking/**", "/account/**", "/admin/**")
-                .excludePathPatterns(
-                        "/account/sign-up",
-                        "/account/forgot-password",
-                        "/auth/**",
-                        "/home/**",
-                        "/consultation/**",
-                        "/css/**", "/js/**", "/images/**"
-                );
-    }
+                // 2. Đăng ký AuthInterceptor chạy sau để kiểm tra đăng nhập & phân quyền
+                registry.addInterceptor(authInterceptor)
+                                .addPathPatterns("/booking/**", "/account/**", "/consultant/**", "/admin/**")
+                                .excludePathPatterns(
+                                                "/account/sign-up",
+                                                "/account/forgot-password",
+                                                "/auth/**",
+                                                "/home/**",
+                                                "/consultation/**",
+                                                "/css/**", "/js/**", "/images/**");
+        }
 }

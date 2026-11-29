@@ -60,8 +60,20 @@
         <div class="navbar-nav me-auto">
           <a class="nav-link" th:href="@{/home/index}" th:text="#{menu.home}">Trang chủ</a>
           <a class="nav-link" th:href="@{/consultation/list}" th:text="#{menu.packages}">Gói tư vấn</a>
-          <a class="nav-link" th:href="@{/booking/form}" th:text="#{menu.booking}">Đặt lịch ngay</a>
-          <a class="nav-link" th:href="@{/booking/list}" th:text="#{menu.bookingList}">Lịch đã đặt</a>
+          <!-- Chỉ hiện cho Khách (chưa login) hoặc Sinh viên (STUDENT) -->
+          <th:block th:if="${session.currentUser == null or session.currentUser.student}">
+            <a class="nav-link" th:href="@{/booking/form}">Đặt lịch</a>
+            <a class="nav-link" th:href="@{/booking/list}">Lịch của tôi</a>
+            <a class="nav-link" th:href="@{/cart/view}">Giỏ đặt lịch</a>
+          </th:block>
+
+          <!-- Chuyên viên & Admin thấy nút Lịch làm việc -->
+          <a class="nav-link text-warning fw-semibold" th:if="${session.currentUser != null and (session.currentUser.consultant or session.currentUser.admin)}" th:href="@{/consultant/schedule}">Lịch làm việc</a>
+
+          <!-- Chỉ Admin thấy cụm Quản trị & Báo cáo -->
+          <a class="nav-link text-info fw-semibold" th:if="${session.currentUser != null and session.currentUser.admin}" th:href="@{/admin/package}">Quản trị</a>
+
+          <a class="nav-link text-info fw-semibold" th:if="${session.currentUser != null and session.currentUser.admin}" th:href="@{/admin/report}">Báo cáo</a>
         </div>
 
         <!-- Khu vực Tài khoản bên phải thanh Menu -->

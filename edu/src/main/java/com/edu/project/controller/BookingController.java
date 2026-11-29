@@ -1,11 +1,16 @@
 package com.edu.project.controller;
 
 import com.edu.project.dto.BookingForm;
+import com.edu.project.dto.CartItem;
+import com.edu.project.dto.UserInfo;
 import com.edu.project.entity.Consultant;
 import com.edu.project.entity.ConsultationPackage;
 import com.edu.project.service.BookingService;
+import com.edu.project.service.CartService;
 import com.edu.project.service.ConsultationService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,15 +23,15 @@ import java.util.List;
 @RequestMapping("/booking")
 public class BookingController {
 
+    @Autowired
     private ConsultationService consultationService;
+
+    @Autowired
     private BookingService bookingService;
 
-    BookingController(ConsultationService cs , BookingService bs){
-        this.consultationService = cs;
-        this.bookingService = bs;
-    }
+    @Autowired
+    private CartService cartService;
 
-    // Cung cấp sẵn danh sách Gói tư vấn, Chuyên viên, Khung giờ cho thẻ <select> trong Form
     @ModelAttribute("packages")
     public List<ConsultationPackage> populatePackages() {
         return consultationService.getAllPackages();
@@ -44,50 +49,118 @@ public class BookingController {
                 "09:30 - 10:30",
                 "14:00 - 15:00",
                 "15:30 - 16:30",
-                "19:30 - 20:30 (Online)"
-        );
+                "19:30 - 20:30 (Online)");
     }
 
-    // 1. Mở form đặt lịch (GET /booking/form)
+    // 1. Mở form đặt lịch lẻ (GET /booking/form)
     @GetMapping("/form")
     public String showForm(@RequestParam(value = "packageId", required = false) Integer packageId,
-                        Model model) {
+            HttpSession session,
+            Model model) {
         BookingForm form = new BookingForm();
-        // Nếu người dùng bấm "Đặt lịch" từ 1 gói cụ thể, tự động chọn sẵn gói và chuyên viên đó
-        if (packageId != null) {
+
+        if (packageId != null && consultationService.getPackageById(packageId) != null) {
             form.setConsultationPackageId(packageId);
-            ConsultationPackage pkg = consultationService.getPackageById(packageId);
-            if (pkg != null && pkg.getConsultant() != null) {
-                form.setConsultantId(pkg.getConsultant().getId());
-            }
         }
+
+        // Tự động điền sẵn họ tên và email nếu người dùng đã đăng nhập
+        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        if (user != null) {
+            form.setFullName(user.getFullname());
+            form.setEmail(user.getEmail());
+        }
+
         model.addAttribute("bookingForm", form);
         return "booking/form";
     }
 
-    // 2. Xử lý gửi form đặt lịch + Validation + Upload file (POST /booking/save)
+    // 2. Xử lý đặt lịch từ Form -> Lưu xuống SQL Server (POST /booking/save)
     @PostMapping("/save")
     public String saveBooking(@Valid @ModelAttribute("bookingForm") BookingForm bookingForm,
-                            BindingResult result,
-                            RedirectAttributes redirectAttributes,
-                            Model model) {
-        // Nếu có lỗi Validation -> Giữ nguyên dữ liệu đã nhập và trả lại trang form
+            BindingResult result,
+            HttpSession session,
+            RedirectAttributes redirectAttributes,
+            Model model) {
         if (result.hasErrors()) {
             model.addAttribute("errorMessage", "Thông tin đặt lịch chưa hợp lệ, vui lòng kiểm tra các mục báo đỏ!");
             return "booking/form";
         }
 
-        // Nếu hợp lệ -> Lưu lịch đặt và redirect sang /booking/list
-        bookingService.createBooking(bookingForm);
+        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        // Chuyển thông tin form thành 1 mục để dùng chung luồng lưu DB của
+        // BookingService
+        CartItem singleItem = CartItem.builder()
+                .packageId(bookingForm.getConsultationPackageId())
+                .consultantId(bookingForm.getConsultantId())
+                .preferredDate(bookingForm.getPreferredDate())
+                .preferredTime(bookingForm.getPreferredTime())
+                .quantity(1)
+                .build();
+
+        bookingService.checkoutFromCart(user.getId(), List.of(singleItem), bookingForm.getNote());
         redirectAttributes.addFlashAttribute("successMessage",
-                "Đặt lịch tư vấn thành công cho sinh viên: " + bookingForm.getFullName() + "!");
+                "Đặt lịch tư vấn thành công cho sinh viên: " + user.getFullname() + "!");
         return "redirect:/booking/list";
     }
 
-    // 3. Hiển thị danh sách lịch đã đặt sau khi redirect (GET /booking/list)
+    // 3. Xác nhận đặt lịch từ Giỏ hàng (POST /booking/checkout)
+    @PostMapping("/checkout")
+    public String checkoutCart(@RequestParam(value = "note", required = false) String note,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        if (cartService.getItems().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Giỏ đặt lịch đang trống!");
+            return "redirect:/cart/view";
+        }
+
+        bookingService.checkoutFromCart(user.getId(), cartService.getItems(), note);
+        cartService.clear();
+
+        redirectAttributes.addFlashAttribute("successMessage", "Xác nhận đặt lịch từ giỏ hàng thành công!");
+        return "redirect:/booking/list";
+    }
+
+    // 4. Hiển thị danh sách lịch đã đặt theo vai trò (GET /booking/list)
     @GetMapping("/list")
-    public String listBookings(Model model) {
-        model.addAttribute("bookings", bookingService.getAllBookings());
+    public String listBookings(HttpSession session, Model model) {
+        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        if (user.isAdmin()) {
+            model.addAttribute("bookings", bookingService.getAllBookings());
+        } else {
+            model.addAttribute("bookings", bookingService.getBookingsByAccountId(user.getId()));
+        }
         return "booking/list";
+    }
+
+    // 5. Hủy lịch đặt (GET /booking/cancel/{id})
+    @GetMapping("/cancel/{id}")
+    public String cancelBooking(@PathVariable("id") Integer id,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        boolean cancelled = bookingService.cancelBooking(id, user.getId());
+        if (cancelled) {
+            redirectAttributes.addFlashAttribute("successMessage", "Đã hủy lịch đặt #BK0" + id + " thành công!");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy lịch đặt này!");
+        }
+        return "redirect:/booking/list";
     }
 }

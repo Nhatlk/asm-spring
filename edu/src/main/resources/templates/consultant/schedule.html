@@ -1,0 +1,75 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Lịch Làm Việc Chuyên Viên</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h3 class="fw-bold text-primary mb-0">Lịch Tư Vấn Được Phân Công</h3>
+          <small class="text-muted">Quản lý các buổi hẹn 1-1 với sinh viên</small>
+        </div>
+        <span class="badge bg-primary fs-6" th:text="|Tổng: ${#lists.size(schedules)} buổi|">Tổng: 0 buổi</span>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2 shadow-sm" th:text="${successMessage}"></div>
+
+      <div th:if="${#lists.isEmpty(schedules)}" class="alert alert-info text-center p-4 shadow-sm">Hiện tại bạn chưa có lịch hẹn nào được phân công.</div>
+
+      <div class="card shadow-sm border-0 bg-white" th:unless="${#lists.isEmpty(schedules)}">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Mã</th>
+                <th>Sinh viên</th>
+                <th>Gói tư vấn</th>
+                <th>Chuyên viên</th>
+                <th>Ngày & Giờ hẹn</th>
+                <th>Thanh toán</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${schedules}">
+                <td class="fw-bold" th:text="|#BK0${d.booking.id}|"></td>
+                <td>
+                  <div class="fw-bold" th:text="${d.booking.account.fullname}"></div>
+                  <small class="text-muted" th:text="${d.booking.account.email}"></small>
+                  <div class="small text-secondary fst-italic mt-1" th:if="${d.booking.note != null and !#strings.isEmpty(d.booking.note)}" th:text="|Ghi chú: ${d.booking.note}|"></div>
+                </td>
+                <td>
+                  <div class="fw-semibold text-primary" th:text="${d.consultationPackage.name}"></div>
+                  <small class="text-danger fw-bold" th:text="${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></small>
+                </td>
+                <td class="small" th:text="${d.consultant.consultantName}"></td>
+                <td>
+                  <span class="badge bg-info text-dark" th:text="${d.preferredDate}"></span>
+                  <div class="small fw-bold mt-1" th:text="${d.preferredTime}"></div>
+                </td>
+                <td>
+                  <form th:action="@{|/consultant/detail/toggle-paid/${d.id}|}" method="post">
+                    <button type="submit" class="btn btn-sm" th:classappend="${d.paid} ? 'btn-success' : 'btn-outline-secondary'" th:text="${d.paid} ? 'Đã thanh toán' : 'Chưa thanh toán'"></button>
+                  </form>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${d.booking.status == 'DONE'} ? 'bg-primary' : (${d.booking.status == 'CONFIRMED'} ? 'bg-success' : (${d.booking.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark'))" th:text="${d.booking.status}"></span>
+                </td>
+                <td class="text-end">
+                  <form th:action="@{/consultant/booking/status}" method="post" class="d-inline-flex gap-1">
+                    <input type="hidden" name="bookingId" th:value="${d.booking.id}" />
+                    <button th:if="${d.booking.status == 'NEW'}" type="submit" name="status" value="CONFIRMED" class="btn btn-sm btn-success">Xác nhận</button>
+                    <button th:if="${d.booking.status == 'CONFIRMED'}" type="submit" name="status" value="DONE" class="btn btn-sm btn-primary">Hoàn thành</button>
+                    <button th:if="${d.booking.status == 'NEW'}" type="submit" name="status" value="CANCELLED" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xác nhận hủy lịch hẹn này?');">Hủy</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
