@@ -1,7 +1,7 @@
 package com.edu.project.interceptor;
 
 
-import com.edu.project.entity.Account;
+import com.edu.project.dto.UserInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -18,20 +18,42 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String uri = request.getRequestURI();
         HttpSession session = request.getSession();
-        Account user = (Account) session.getAttribute("currentUser");
+        UserInfo user = (UserInfo) session.getAttribute("currentUser");
 
-        // 1. Chưa đăng nhập -> Lưu lại URL định vào (securityUri) và chuyển hướng về trang Login
+        // 1. Chưa đăng nhập -> Lưu URL quay lại (kèm query string, tránh lưu POST gây lỗi 405)
         if (user == null) {
-            session.setAttribute("securityUri", uri);
-            String msg = URLEncoder.encode("Vui lòng đăng nhập để sử dụng chức năng này!", StandardCharsets.UTF_8);
+            if ("GET".equalsIgnoreCase(request.getMethod())) {
+                String query = request.getQueryString();
+                String fullUri = (query != null && !query.isEmpty()) ? uri + "?" + query : uri;
+                session.setAttribute("securityUri", fullUri);
+            } else if ("/booking/checkout".equals(uri)) {
+                session.setAttribute("securityUri", "/cart/view");
+            }
+
+            String msg = URLEncoder.encode("Vui lòng đăng nhập!", StandardCharsets.UTF_8);
+            //URLencoder cho phép mã hóa thành UTF8
             response.sendRedirect("/auth/login?message=" + msg);
             return false;
         }
 
-        // 2. Đã đăng nhập nhưng không phải ADMIN mà cố truy cập /admin/**
-        if (uri.startsWith("/admin") && !"ADMIN".equalsIgnoreCase(user.getRole())) {
+        // 2. Chặn truy cập /admin/** nếu không phải ADMIN
+        if (uri.startsWith("/admin") && !user.isAdmin()) {
             String msg = URLEncoder.encode("Bạn không có quyền truy cập khu vực Quản trị (ADMIN)!", StandardCharsets.UTF_8);
             response.sendRedirect("/auth/login?message=" + msg);
+            return false;
+        }
+
+        // 3. Chặn truy cập /consultant/** nếu không phải CONSULTANT hoặc ADMIN
+        if (uri.startsWith("/consultant") && !user.isConsultant() && !user.isAdmin()) {
+            String msg = URLEncoder.encode("Khu vực này chỉ dành cho Chuyên viên tư vấn!", StandardCharsets.UTF_8);
+            response.sendRedirect("/auth/login?message=" + msg);
+            return false;
+        }
+
+        // 4. Chỉ STUDENT mới được vào khu vực đặt lịch cá nhân /booking/**
+        if (uri.startsWith("/booking") && !user.isStudent()) {
+            String msg = URLEncoder.encode("Chức năng đặt lịch chỉ dành cho Sinh viên!", StandardCharsets.UTF_8);
+            response.sendRedirect("/home/index?message=" + msg);
             return false;
         }
 

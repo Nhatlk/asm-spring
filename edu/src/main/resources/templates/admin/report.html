@@ -1,0 +1,89 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Báo cáo thống kê</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Báo Cáo Thống Kê Doanh Thu</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-outline-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-outline-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-outline-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <!-- Thẻ tổng quan -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-3 border-start border-primary border-4">
+            <span class="text-muted small">Tổng số buổi tư vấn (không tính lịch đã hủy)</span>
+            <h2 class="fw-bold text-primary mb-0" th:text="${totalSessions}">0</h2>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-3 border-start border-success border-4">
+            <span class="text-muted small">Tổng doanh thu ước tính</span>
+            <h2 class="fw-bold text-success mb-0" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}">0 VNĐ</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Bảng 1: Thống kê theo Gói tư vấn -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm bg-white">
+            <div class="card-header bg-dark text-white fw-bold">Thống kê theo Gói tư vấn</div>
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Tên gói</th>
+                  <th class="text-center">Số lượt</th>
+                  <th class="text-end">Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${reportByPackage}">
+                  <td class="fw-semibold" th:text="${item.groupName}"></td>
+                  <td class="text-center"><span class="badge bg-info text-dark" th:text="${item.totalBookings}"></span></td>
+                  <td class="text-end fw-bold text-danger" th:text="${#numbers.formatDecimal(item.totalRevenue, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reportByPackage)}">
+                  <td colspan="3" class="text-center text-muted py-3">Chưa có dữ liệu thống kê.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bảng 2: Thống kê theo Chuyên viên -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm bg-white">
+            <div class="card-header bg-dark text-white fw-bold">Thống kê theo Chuyên viên</div>
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Chuyên viên</th>
+                  <th class="text-center">Số buổi</th>
+                  <th class="text-end">Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${reportByConsultant}">
+                  <td class="fw-semibold" th:text="${item.groupName}"></td>
+                  <td class="text-center"><span class="badge bg-primary" th:text="${item.totalBookings}"></span></td>
+                  <td class="text-end fw-bold text-success" th:text="${#numbers.formatDecimal(item.totalRevenue, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reportByConsultant)}">
+                  <td colspan="3" class="text-center text-muted py-3">Chưa có dữ liệu thống kê.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

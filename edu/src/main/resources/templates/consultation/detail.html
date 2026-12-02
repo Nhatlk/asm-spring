@@ -23,13 +23,6 @@
             </div>
             <h3 class="fw-bold text-primary mb-3" th:text="*{name}">Tên gói tư vấn</h3>
             <p class="lead fs-6 text-secondary" th:text="*{description}">Mô tả chi tiết</p>
-
-            <div class="bg-light p-3 rounded mt-3">
-              <h6 class="fw-bold mb-2">Thông tin Chuyên viên phụ trách:</h6>
-              <p class="mb-1"><strong>Họ và tên:</strong> <span th:text="*{consultant.fullName}"></span></p>
-              <p class="mb-1"><strong>Chuyên môn:</strong> <span th:text="*{consultant.specialty}"></span></p>
-              <p class="mb-0"><strong>Email:</strong> <span th:text="*{consultant.email}"></span></p>
-            </div>
           </div>
 
           <div class="col-md-4 border-start d-flex flex-column justify-content-center align-items-center text-center p-3">
@@ -38,6 +31,7 @@
             <p class="badge bg-warning text-dark mb-3">Thời lượng: <span th:text="*{duration}"></span> phút (1-1 Online/Offline)</p>
 
             <a th:if="*{active}" th:href="@{/booking/form(packageId=*{id})}" class="btn btn-primary btn-lg w-100 mb-2" th:text="#{btn.book}">Đặt lịch ngay</a>
+            <a th:if="*{active}" th:href="@{|/cart/add/*{id}|}" class="btn btn-outline-success w-100 mb-2">+ Thêm vào giỏ đặt lịch</a>
             <button th:unless="*{active}" class="btn btn-secondary btn-lg w-100 mb-2" disabled>Tạm ngưng nhận lịch</button>
             <a th:href="@{/consultation/list}" class="btn btn-outline-secondary btn-sm w-100"> Quay lại danh sách </a>
           </div>

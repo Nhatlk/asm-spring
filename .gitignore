@@ -1,0 +1,48 @@
+# ==============================
+# Maven build output
+# ==============================
+**/target/
+
+# ==============================
+# Selenium generated reports
+# ==============================
+selenium-tests/reports/
+selenium-tests/logs/
+selenium-tests/screenshots/
+selenium-tests/haveErrors/
+selenium-tests/${report.dir}/
+
+# ==============================
+# IDE configuration
+# ==============================
+.vscode/
+.idea/
+*.iml
+
+# ==============================
+# Logs and evidence archives
+# ==============================
+*.log
+selenium-tests/*.zip
+
+# ==============================
+# Local secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+**/application-local.properties
+
+
+
+# Personal learning materials
+selenium-tests/src/test/java/**/workflow/
+selenium-tests/src/test/java/**/fundametals/
+
+# Old generated summary
+selenium-tests/summary.txt
+
+# Personal learning files
+/Lệnh_Check_Log_Bằng_Terminal.png
+/staticTesting copy.txt

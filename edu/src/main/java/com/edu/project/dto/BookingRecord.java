@@ -1,15 +1,20 @@
-package com.edu.project.entity;
+package com.edu.project.dto;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.Date;
 
+import com.edu.project.entity.Consultant;
+import com.edu.project.entity.ConsultationPackage;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder 
 public class BookingRecord {
     private Long id;
     private String fullName;

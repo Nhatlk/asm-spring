@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Configuration>
+
+    <Properties>
+
+        <Property name="RUN_DIR">
+            ${sys:run.dir:-reports/local}
+        </Property>
+
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %c{1} - %msg%n</Property>
+
+    </Properties>
+
+    <Appenders>
+
+        <!-- Hiển thị trên Terminal -->
+        <Console name="Console"
+                 target="SYSTEM_OUT">
+
+            <PatternLayout
+                pattern="${LOG_PATTERN}"/>
+
+        </Console>
+
+        <!-- Toàn bộ quá trình chạy -->
+        <File name="ExecutionFile"
+              fileName="${RUN_DIR}/logs/execution.log"
+              append="true">
+
+            <PatternLayout
+                pattern="${LOG_PATTERN}"/>
+
+        </File>
+
+        <!-- Chỉ lưu chi tiết Test Failure -->
+        <File name="FailureFile"
+              fileName="${RUN_DIR}/logs/failures.log"
+              append="true">
+
+            <PatternLayout
+                pattern="${LOG_PATTERN}"/>
+
+        </File>
+
+    </Appenders>
+
+    <Loggers>
+
+        <!-- Logger chuyên ghi Test Failure -->
+        <Logger name="FailureDetails"
+                level="error"
+                additivity="true">
+
+            <AppenderRef ref="FailureFile"/>
+
+        </Logger>
+
+        <!-- Logger mặc định -->
+        <Root level="info">
+
+            <AppenderRef ref="Console"/>
+
+            <AppenderRef ref="ExecutionFile"/>
+
+        </Root>
+
+    </Loggers>
+
+</Configuration>

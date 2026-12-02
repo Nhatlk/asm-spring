@@ -56,7 +56,7 @@
                   <label class="form-label fw-bold">Chuyên viên tư vấn <span class="text-danger">*</span></label>
                   <select th:field="*{consultantId}" class="form-select" th:classappend="${#fields.hasErrors('consultantId')} ? 'is-invalid' : ''">
                     <option value="">-- Chọn chuyên viên --</option>
-                    <option th:each="c : ${consultants}" th:value="${c.id}" th:text="|${c.fullName} - ${c.specialty}|"></option>
+                    <option th:each="c : ${consultants}" th:value="${c.id}" th:text="|${c.consultantName} - ${c.specialty}|"></option>
                   </select>
                   <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('consultantId')}" th:errors="*{consultantId}"></div>
                 </div>

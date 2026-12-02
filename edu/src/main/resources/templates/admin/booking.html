@@ -1,0 +1,78 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Quản lý Lịch đặt</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Quản Trị: Duyệt Lịch Đặt</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-outline-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-outline-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-outline-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+
+      <!-- Bộ lọc theo trạng thái -->
+      <div class="mb-3 d-flex gap-2">
+        <a th:href="@{/admin/booking}" class="btn btn-sm" th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'btn-dark' : 'btn-outline-dark'">Tất cả</a>
+        <a th:href="@{/admin/booking(status='NEW')}" class="btn btn-sm" th:classappend="${selectedStatus == 'NEW'} ? 'btn-warning' : 'btn-outline-warning'">NEW</a>
+        <a th:href="@{/admin/booking(status='CONFIRMED')}" class="btn btn-sm" th:classappend="${selectedStatus == 'CONFIRMED'} ? 'btn-success' : 'btn-outline-success'">CONFIRMED</a>
+        <a th:href="@{/admin/booking(status='DONE')}" class="btn btn-sm" th:classappend="${selectedStatus == 'DONE'} ? 'btn-primary' : 'btn-outline-primary'">DONE</a>
+        <a th:href="@{/admin/booking(status='CANCELLED')}" class="btn btn-sm" th:classappend="${selectedStatus == 'CANCELLED'} ? 'btn-danger' : 'btn-outline-danger'">CANCELLED</a>
+      </div>
+
+      <div class="card shadow-sm border-0 bg-white">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Mã</th>
+                <th>Sinh viên</th>
+                <th>Chi tiết gói & Chuyên viên</th>
+                <th>Ngày đặt</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Cập nhật trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${bookings}">
+                <td class="fw-bold" th:text="|#BK0${b.id}|"></td>
+                <td>
+                  <div class="fw-bold" th:text="${b.account.fullname}"></div>
+                  <small class="text-muted" th:text="${b.account.email}"></small>
+                </td>
+                <td>
+                  <div th:each="d : ${b.bookingDetails}" class="small mb-1">
+                    <strong class="text-primary" th:text="${d.consultationPackage.name}"></strong>
+                    – <span th:text="${d.consultant.consultantName}"></span> (<span th:text="${d.preferredDate}"></span> | <span th:text="${d.preferredTime}"></span>)
+                  </div>
+                </td>
+                <td class="small" th:text="${b.bookingDate}"></td>
+                <td>
+                  <span class="badge" th:classappend="${b.status == 'DONE'} ? 'bg-primary' : (${b.status == 'CONFIRMED'} ? 'bg-success' : (${b.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark'))" th:text="${b.status}"></span>
+                </td>
+                <td class="text-end">
+                  <form th:action="@{/admin/booking/status}" method="post" class="d-inline-flex gap-1">
+                    <input type="hidden" name="bookingId" th:value="${b.id}" />
+                    <select name="status" class="form-select form-select-sm" style="width: 130px">
+                      <option value="NEW" th:selected="${b.status == 'NEW'}">NEW</option>
+                      <option value="CONFIRMED" th:selected="${b.status == 'CONFIRMED'}">CONFIRMED</option>
+                      <option value="DONE" th:selected="${b.status == 'DONE'}">DONE</option>
+                      <option value="CANCELLED" th:selected="${b.status == 'CANCELLED'}">CANCELLED</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

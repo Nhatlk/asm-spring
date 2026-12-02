@@ -1,0 +1,112 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Quản lý Gói tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Quản Trị: Gói Tư Vấn</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-outline-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-outline-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-outline-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+      <div class="row g-4">
+        <!-- Form thêm / sửa gói -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0 p-3 bg-white">
+            <h6 class="fw-bold mb-3" th:text="${packageForm.id != null} ? 'Cập nhật gói tư vấn' : 'Thêm gói tư vấn mới'"></h6>
+            <form th:action="@{/admin/package/save}" th:object="${packageForm}" method="post">
+              <input type="hidden" th:field="*{id}" />
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Tên gói <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{name}" class="form-control form-control-sm" required />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Loại tư vấn <span class="text-danger">*</span></label>
+                <select name="categoryId" class="form-select form-select-sm" required>
+                  <option value="">-- Chọn loại --</option>
+                  <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${packageForm.category != null and packageForm.category.id == c.id}"></option>
+                </select>
+              </div>
+
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label small fw-bold">Giá (VNĐ) <span class="text-danger">*</span></label>
+                  <input type="number" th:field="*{price}" class="form-control form-control-sm" min="0" required />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold">Thời lượng (phút) <span class="text-danger">*</span></label>
+                  <input type="number" th:field="*{duration}" class="form-control form-control-sm" min="15" required />
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Mô tả</label>
+                <textarea th:field="*{description}" rows="3" class="form-control form-control-sm"></textarea>
+              </div>
+
+              <div class="form-check mb-3">
+                <input type="checkbox" th:field="*{active}" class="form-check-input" id="pkgActive" />
+                <label class="form-check-label small" for="pkgActive">Đang mở đăng ký (Active)</label>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">Lưu gói</button>
+                <a th:href="@{/admin/package}" class="btn btn-outline-secondary btn-sm">Làm mới</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bảng danh sách gói -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 bg-white">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                  <tr>
+                    <th>ID</th>
+                    <th>Tên gói & Loại</th>
+                    <th>Giá / Phút</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="p : ${packages}">
+                    <td class="fw-bold" th:text="${p.id}"></td>
+                    <td>
+                      <div class="fw-semibold" th:text="${p.name}"></div>
+                      <span class="badge bg-info text-dark" th:text="${p.category.name}"></span>
+                    </td>
+                    <td>
+                      <div class="text-danger fw-bold small" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></div>
+                      <small class="text-muted" th:text="${p.duration + ' phút'}"></small>
+                    </td>
+                    <td>
+                      <a th:href="@{|/admin/package/toggle/${p.id}|}" class="badge text-decoration-none" th:classappend="${p.active} ? 'bg-success' : 'bg-secondary'" th:text="${p.active} ? 'Đang mở' : 'Tạm ngưng'" title="Bấm để đổi trạng thái"></a>
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <a th:href="@{/admin/package(editId=${p.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                      <a th:href="@{|/admin/package/delete/${p.id}|}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa gói tư vấn này?');">Xóa</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

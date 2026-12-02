@@ -62,9 +62,9 @@
       <div class="row g-3">
         <div class="col-md-3" th:each="con : ${consultants}">
           <div class="card h-100 shadow-sm border-0 text-center p-3">
-            <h6 class="fw-bold text-dark mb-1" th:text="${con.fullName}">Tên chuyên viên</h6>
+            <h6 class="fw-bold text-dark mb-1" th:text="${con.consultantName}">Tên chuyên viên</h6>
             <p class="text-primary small mb-1" th:text="${con.specialty}">Chuyên môn</p>
-            <small class="text-muted" th:text="${con.email}">Email</small>
+            <small class="text-muted" th:text="${con.account.email}">Email</small>
           </div>
         </div>
       </div>
