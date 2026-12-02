@@ -1,4 +1,3 @@
-
 name: CareerPath CI
 
 on:
@@ -10,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    name: Maven Build
+    name: Maven Build and Unit Test
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -24,7 +23,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
           cache: maven
 
       - name: Build Spring Boot
@@ -35,7 +34,7 @@ jobs:
         working-directory: selenium-tests
         run: mvn -B -ntp clean test-compile
 
-            - name: Run JUnit tests
+      - name: Run JUnit tests
         working-directory: edu
         run: mvn -B -ntp test
 
