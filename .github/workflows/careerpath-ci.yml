@@ -34,3 +34,15 @@ jobs:
       - name: Compile Selenium tests
         working-directory: selenium-tests
         run: mvn -B -ntp clean test-compile
+
+            - name: Run JUnit tests
+        working-directory: edu
+        run: mvn -B -ntp test
+
+      - name: Upload JUnit Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-test-report
+          path: edu/target/surefire-reports/
+          retention-days: 30
