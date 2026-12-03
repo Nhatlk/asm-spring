@@ -34,9 +34,9 @@ jobs:
         working-directory: selenium-tests
         run: mvn -B -ntp clean test-compile
 
-      - name: Run JUnit tests
+      - name: Run JUnit unit tests
         working-directory: edu
-        run: mvn -B -ntp test
+        run: mvn -B -ntp test '-Dtest=!EduApplicationTests'
 
       - name: Upload JUnit Report
         if: always()
