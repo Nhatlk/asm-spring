@@ -88,7 +88,7 @@ public class AccountController {
     @GetMapping("/auth/logout")
     public String logout(HttpSession session) {
         session.removeAttribute("currentUser");
-        return "redirect:/auth/login";
+        return "redirect:/auth/login" ;
     }
 
     // 4. Hiển thị trang Đăng ký (GET /account/sign-up)
