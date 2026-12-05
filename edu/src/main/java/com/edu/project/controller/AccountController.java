@@ -84,11 +84,11 @@ public class AccountController {
         return "redirect:/home/index";
     }
 
-    // 3. Đăng xuất (GET /auth/logout)
+    // 3. Đăng xuất (GET /auth/logout)asfsafsa
     @GetMapping("/auth/logout")
     public String logout(HttpSession session) {
         session.removeAttribute("currentUser");
-        return "redirect:/auth/login";
+        return "redirect:/auth/login" ;
     }
 
     // 4. Hiển thị trang Đăng ký (GET /account/sign-up)

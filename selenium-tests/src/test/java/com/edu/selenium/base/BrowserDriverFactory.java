@@ -28,14 +28,15 @@ public final class BrowserDriverFactory {
       case "firefox" -> new FirefoxDriver();
 
       case "chrome-headless" -> {
-
         ChromeOptions options = new ChromeOptions();
-
         options.addArguments("--headless=new");
         options.addArguments("--window-size=1920,1080");
-
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--disable-gpu");
         yield new ChromeDriver(options);
       }
+      // assfdasdf asfasdfsda
 
       default -> throw new IllegalArgumentException(
           "Browser không được hỗ trợ: " + browser);

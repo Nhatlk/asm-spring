@@ -46,3 +46,10 @@ selenium-tests/summary.txt
 # Personal learning files
 /Lệnh_Check_Log_Bằng_Terminal.png
 /staticTesting copy.txt
+
+
+# Selenium reports & local configs
+selenium-tests/reports/
+selenium-tests/${report.dir}/
+**/application-local.properties
+selenium-tests_Export1.txt
