@@ -13,318 +13,313 @@ import com.edu.selenium.pages.LoginPage;
 
 public class LoginTest extends BaseTest {
 
-    private static final String PASSWORD = "123456";
+        private static final String PASSWORD = "123456";
 
-    private static final String INVALID_LOGIN = "Tên đăng nhập hoặc mật khẩu không chính xác!";
+        private static final String INVALID_LOGIN = "Tên đăng nhập hoặc mật khẩu không chính xác!";
 
-    private static final String LOCKED_ACCOUNT = "Tài khoản này hiện đang bị khóa (Inactive), không thể đăng nhập!";
+        private static final String LOCKED_ACCOUNT = "Tài khoản này hiện đang bị khóa (Inactive), không thể đăng nhập!";
 
-    @Test(groups = { "regression" })
-    public void TC_LOG_13_testDisableRememberMe() {
+        @Test(groups = { "regression" })
+        public void TC_LOG_13_testDisableRememberMe() {
 
-        LoginPage page = new LoginPage(getDriver());
+                LoginPage page = new LoginPage(getDriver());
 
-        // Arrange: Tạo Cookie ghi nhớ trước
-        page.open();
-        page.setRememberMe(true);
-        page.login("student", PASSWORD);
+                // Arrange: Tạo Cookie ghi nhớ trước
+                page.open();
+                page.setRememberMe(true);
+                page.login("student", PASSWORD);
 
+                System.out.println("PATH: " + page.getCurrentPath());
+                System.out.println("Logged in: " + page.isLoggedIn());
 
-        System.out.println("PATH: " + page.getCurrentPath());
-        System.out.println("Logged in: " + page.isLoggedIn());
+                Assert.assertTrue(page.isLoggedIn());
 
-        Assert.assertTrue(page.isLoggedIn());
+                Assert.assertNotNull(
+                                getDriver().manage().getCookieNamed("user"));
 
-        Assert.assertNotNull(
-                getDriver().manage().getCookieNamed("user"));
+                Assert.assertNotNull(
+                                getDriver().manage().getCookieNamed("pass"));
 
-        Assert.assertNotNull(
-                getDriver().manage().getCookieNamed("pass"));
+                page.logout();
+                page.open();
 
-        page.logout();
-        page.open();
+                // Act: Đăng nhập lại nhưng tắt Remember Me
+                page.setRememberMe(false);
+                page.login("student", PASSWORD);
 
-        // Act: Đăng nhập lại nhưng tắt Remember Me
-        page.setRememberMe(false);
-        page.login("student", PASSWORD);
+                Assert.assertTrue(page.isLoggedIn());
 
-        Assert.assertTrue(page.isLoggedIn());
+                // Assert: Cookie cũ phải bị xóa
+                Assert.assertNull(
+                                getDriver().manage().getCookieNamed("user"));
 
-        // Assert: Cookie cũ phải bị xóa
-        Assert.assertNull(
-                getDriver().manage().getCookieNamed("user"));
+                Assert.assertNull(
+                                getDriver().manage().getCookieNamed("pass"));
 
-        Assert.assertNull(
-                getDriver().manage().getCookieNamed("pass"));
+                page.logout();
+                page.open();
 
-        page.logout();
-        page.open();
+                Assert.assertEquals(
+                                page.getUsernameValue(), "");
 
-        Assert.assertEquals(
-                page.getUsernameValue(), "");
+                Assert.assertTrue(
+                                page.getPasswordValue().isEmpty());
 
-        Assert.assertTrue(
-                page.getPasswordValue().isEmpty());
+                Assert.assertFalse(
+                                page.isRememberMeSelected());
+        }
 
-        Assert.assertFalse(
-                page.isRememberMeSelected());
-    }
+        @Test(groups = { "regression" })
+        public void TC_LOG_10_testRedirectAfterLogin() {
 
-    @Test(groups = { "regression" })
-    public void TC_LOG_10_testRedirectAfterLogin() {
+                LoginPage page = new LoginPage(getDriver());
 
-        LoginPage page = new LoginPage(getDriver());
+                // Guest truy cập trang cần đăng nhập
+                page.openBookingList();
 
-        // Guest truy cập trang cần đăng nhập
-        page.openBookingList();
+                Assert.assertEquals(
+                                page.getCurrentPath(), "/auth/login");
 
-        Assert.assertEquals(
-                page.getCurrentPath(), "/auth/login");
+                // Đăng nhập ngay tại trang được redirect đến
+                page.login("student", PASSWORD);
 
-        // Đăng nhập ngay tại trang được redirect đến
-        page.login("student", PASSWORD);
-        
+                System.out.println("PATH: " + page.getCurrentPath());
+                System.out.println("Logged in: " + page.isLoggedIn());
 
-        System.out.println("PATH: " + page.getCurrentPath());
-        System.out.println("Logged in: " + page.isLoggedIn());
+                Assert.assertTrue(page.isLoggedIn());
 
+                Assert.assertEquals(
+                                page.getCurrentPath(), "/booking/list",
+                                "Không quay về URL ban đầu");
+        }
 
+        @Test(groups = { "regression" })
+        public void TC_LOG_09_testRememberMe() {
 
-        Assert.assertTrue(page.isLoggedIn());
+                LoginPage page = new LoginPage(getDriver());
 
-        Assert.assertEquals(
-                page.getCurrentPath(), "/booking/list",
-                "Không quay về URL ban đầu");
-    }
+                page.open();
+                page.setRememberMe(true);
+                page.login("student", PASSWORD);
 
-    @Test(groups = { "regression" })
-    public void TC_LOG_09_testRememberMe() {
+                System.out.println("PATH: " + page.getCurrentPath());
+                System.out.println("Logged in: " + page.isLoggedIn());
 
-        LoginPage page = new LoginPage(getDriver());
+                Assert.assertTrue(page.isLoggedIn());
 
-        page.open();
-        page.setRememberMe(true);
-        page.login("student", PASSWORD);
-        
-        
-        System.out.println("PATH: " + page.getCurrentPath());
-        System.out.println("Logged in: " + page.isLoggedIn());
+                Cookie userCookie = getDriver()
+                                .manage().getCookieNamed("user");
 
-        Assert.assertTrue(page.isLoggedIn());
+                Cookie passCookie = getDriver()
+                                .manage().getCookieNamed("pass");
 
-        Cookie userCookie = getDriver()
-                .manage().getCookieNamed("user");
+                Assert.assertNotNull(userCookie);
+                Assert.assertNotNull(passCookie);
+
+                assertCookieExpiry(userCookie);
+                assertCookieExpiry(passCookie);
+
+                page.logout();
+                page.open();
 
-        Cookie passCookie = getDriver()
-                .manage().getCookieNamed("pass");
+                Assert.assertEquals(
+                                page.getUsernameValue(), "student");
 
-        Assert.assertNotNull(userCookie);
-        Assert.assertNotNull(passCookie);
+                Assert.assertTrue(
+                                PASSWORD.equals(page.getPasswordValue()),
+                                "Mật khẩu ghi nhớ không chính xác");
 
-        assertCookieExpiry(userCookie);
-        assertCookieExpiry(passCookie);
+                Assert.assertTrue(page.isRememberMeSelected());
+        }
 
-        page.logout();
-        page.open();
+        private void assertCookieExpiry(Cookie cookie) {
 
-        Assert.assertEquals(
-                page.getUsernameValue(), "student");
+                Assert.assertNotNull(cookie.getExpiry());
 
-        Assert.assertTrue(
-                PASSWORD.equals(page.getPasswordValue()),
-                "Mật khẩu ghi nhớ không chính xác");
+                long remainingHours = Duration.between(
+                                Instant.now(),
+                                cookie.getExpiry().toInstant()).toHours();
 
-        Assert.assertTrue(page.isRememberMeSelected());
-    }
+                Assert.assertTrue(
+                                remainingHours >= 239 && remainingHours <= 240,
+                                "Thời hạn Cookie không chính xác");
+        }
 
-    private void assertCookieExpiry(Cookie cookie) {
+        // ==============================
+        // DATA PROVIDER
+        // ==============================
 
-        Assert.assertNotNull(cookie.getExpiry());
+        @DataProvider(name = "validLoginData")
+        public Object[][] validLoginData() {
 
-        long remainingHours = Duration.between(
-                Instant.now(),
-                cookie.getExpiry().toInstant()).toHours();
+                return new Object[][] {
+                                { "TC_LOG_01", "student", PASSWORD, "STUDENT" },
+                                { "TC_LOG_02", "admin", PASSWORD, "ADMIN" },
+                                { "TC_LOG_04", "admin@fpt.edu.vn", PASSWORD, "ADMIN" }
+                };
+        }
 
-        Assert.assertTrue(
-                remainingHours >= 239 && remainingHours <= 240,
-                "Thời hạn Cookie không chính xác");
-    }
+        @DataProvider(name = "invalidLoginData")
+        public Object[][] invalidLoginData() {
 
-    // ==============================
-    // DATA PROVIDER
-    // ==============================
+                return new Object[][] {
+                                { "TC_LOG_05", "student", "wrong123", INVALID_LOGIN },
+                                { "TC_LOG_06", "unknown_user_999", PASSWORD, INVALID_LOGIN },
+                                { "TC_LOG_08", "locked", PASSWORD, LOCKED_ACCOUNT }
+                };
+        }
 
-    @DataProvider(name = "validLoginData")
-    public Object[][] validLoginData() {
+        // ==============================
+        // LOGIN SUCCESS
+        // ==============================
 
-        return new Object[][] {
-                { "TC_LOG_01", "student", PASSWORD, "STUDENT" },
-                { "TC_LOG_02", "admin", PASSWORD, "ADMIN" },
-                { "TC_LOG_04", "admin@fpt.edu.vn", PASSWORD, "ADMIN" }
-        };
-    }
+        @Test(dataProvider = "validLoginData", groups = { "smoke", "regression" })
+        public void testValidLogin(
+                        String testCaseId,
+                        String username,
+                        String password,
+                        String expectedRole) {
 
-    @DataProvider(name = "invalidLoginData")
-    public Object[][] invalidLoginData() {
+                // Arrange
+                LoginPage page = new LoginPage(getDriver());
 
-        return new Object[][] {
-                { "TC_LOG_05", "student", "wrong123", INVALID_LOGIN },
-                { "TC_LOG_06", "unknown_user_999", PASSWORD, INVALID_LOGIN },
-                { "TC_LOG_08", "locked", PASSWORD, LOCKED_ACCOUNT }
-        };
-    }
+                page.open();
 
-    // ==============================
-    // LOGIN SUCCESS
-    // ==============================
+                // Act
+                page.login(username, password);
 
-    @Test(dataProvider = "validLoginData", groups = { "smoke", "regression" })
-    public void testValidLogin(
-            String testCaseId,
-            String username,
-            String password,
-            String expectedRole) {
+                // Assert
+                Assert.assertEquals(
+                                page.getUserRole(),
+                                expectedRole,
+                                testCaseId + ": Role không chính xác");
 
-        // Arrange
-        LoginPage page = new LoginPage(getDriver());
+                Assert.assertTrue(
+                                page.isLoggedIn(),
+                                testCaseId + ": Đăng nhập thất bại");
 
-        page.open();
+                Assert.assertEquals(
+                                page.getCurrentPath(),
+                                "/home/index",
+                                testCaseId + ": Redirect không chính xác");
+        }
 
-        // Act
-        page.login(username, password);
+        // ==============================
+        // LOGIN FAILURE
+        // ==============================
 
-        // Assert
-        Assert.assertEquals(
-                page.getUserRole(),
-                expectedRole,
-                testCaseId + ": Role không chính xác");
+        @Test(dataProvider = "invalidLoginData", groups = { "regression" })
+        public void testInvalidLogin(
+                        String testCaseId,
+                        String username,
+                        String password,
+                        String expectedError) {
 
-        Assert.assertTrue(
-                page.isLoggedIn(),
-                testCaseId + ": Đăng nhập thất bại");
+                LoginPage page = new LoginPage(getDriver());
 
-        Assert.assertEquals(
-                page.getCurrentPath(),
-                "/home/index",
-                testCaseId + ": Redirect không chính xác");
-    }
+                page.open();
 
-    // ==============================
-    // LOGIN FAILURE
-    // ==============================
+                page.login(username, password);
 
-    @Test(dataProvider = "invalidLoginData", groups = { "regression" })
-    public void testInvalidLogin(
-            String testCaseId,
-            String username,
-            String password,
-            String expectedError) {
+                Assert.assertEquals(
+                                page.getErrorMessage(),
+                                expectedError,
+                                testCaseId + ": Thông báo lỗi không chính xác");
 
-        LoginPage page = new LoginPage(getDriver());
+                Assert.assertFalse(
+                                page.isLoggedIn(),
+                                testCaseId + ": Không được phép đăng nhập");
 
-        page.open();
+                Assert.assertEquals(
+                                page.getCurrentPath(),
+                                "/auth/login");
+        }
 
-        page.login(username, password);
+        // ==============================
+        // LOGOUT
+        // ==============================
 
-        Assert.assertEquals(
-                page.getErrorMessage(),
-                expectedError,
-                testCaseId + ": Thông báo lỗi không chính xác");
+        @Test(groups = { "smoke", "regression" })
+        public void TC_LOG_11_testLogout() {
 
-        Assert.assertFalse(
-                page.isLoggedIn(),
-                testCaseId + ": Không được phép đăng nhập");
+                LoginPage page = new LoginPage(getDriver());
 
-        Assert.assertEquals(
-                page.getCurrentPath(),
-                "/auth/login");
-    }
+                page.open();
 
-    // ==============================
-    // LOGOUT
-    // ==============================
+                page.login("student", PASSWORD);
 
-    @Test(groups = { "smoke", "regression" })
-    public void TC_LOG_11_testLogout() {
+                Assert.assertEquals(page.getUserRole(), "STUDENT");
 
-        LoginPage page = new LoginPage(getDriver());
+                page.logout();
 
-        page.open();
+                Assert.assertEquals(
+                                page.getCurrentPath(),
+                                "/auth/login");
 
-        page.login("student", PASSWORD);
+                Assert.assertFalse(
+                                page.isLoggedIn(),
+                                "Người dùng vẫn đang đăng nhập");
+        }
 
-        Assert.assertEquals(page.getUserRole(), "STUDENT");
+        // ================
 
-        page.logout();
+        @Test(groups = { "regression" })
+        public void TC_LOG_03_testConsultantLogin() {
 
-        Assert.assertEquals(
-                page.getCurrentPath(),
-                "/auth/login");
+                LoginPage page = new LoginPage(getDriver());
 
-        Assert.assertFalse(
-                page.isLoggedIn(),
-                "Người dùng vẫn đang đăng nhập");
-    }
+                page.open();
+                page.login("consultant1", PASSWORD);
 
-    // ================
+                Assert.assertEquals(
+                                page.getUserRole(), "CONSULTANT");
 
-    @Test(groups = { "regression" })
-    public void TC_LOG_03_testConsultantLogin() {
+                Assert.assertTrue(page.isLoggedIn());
 
-        LoginPage page = new LoginPage(getDriver());
+                Assert.assertEquals(
+                                page.getCurrentPath(), "/home/index");
 
-        page.open();
-        page.login("consultant1", PASSWORD);
+                Assert.assertTrue(
+                                page.isConsultantMenuDisplayed());
+        }
 
-        Assert.assertEquals(
-                page.getUserRole(), "CONSULTANT");
+        @DataProvider(name = "emptyLoginData")
+        public Object[][] emptyLoginData() {
 
-        Assert.assertTrue(page.isLoggedIn());
+                return new Object[][] {
+                                { "TC_LOG_07", "", PASSWORD },
+                                { "TC_LOG_12", "student", "" }
+                };
+        }
 
-        Assert.assertEquals(
-                page.getCurrentPath(), "/home/index");
+        @Test(dataProvider = "emptyLoginData", groups = { "regression" })
+        public void testEmptyLogin(
+                        String testCaseId,
+                        String username,
+                        String password) {
 
-        Assert.assertTrue(
-                page.isConsultantMenuDisplayed());
-    }
+                LoginPage page = new LoginPage(getDriver());
 
-    @DataProvider(name = "emptyLoginData")
-    public Object[][] emptyLoginData() {
+                page.open();
+                page.login(username, password);
 
-        return new Object[][] {
-                { "TC_LOG_07", "", PASSWORD },
-                { "TC_LOG_12", "student", "" }
-        };
-    }
+                String validationMessage = username.isEmpty()
+                                ? page.getUsernameValidationMessage()
+                                : page.getPasswordValidationMessage();
 
-    @Test(dataProvider = "emptyLoginData", groups = { "regression" })
-    public void testEmptyLogin(
-            String testCaseId,
-            String username,
-            String password) {
+                Assert.assertFalse(
+                                validationMessage.isBlank(),
+                                testCaseId + ": Validation phải hiển thị");
 
-        LoginPage page = new LoginPage(getDriver());
+                Assert.assertEquals(
+                                page.getCurrentPath(), "/auth/login");
 
-        page.open();
-        page.login(username, password);
+                Assert.assertFalse(page.isLoggedIn());
 
-        String validationMessage = username.isEmpty()
-                ? page.getUsernameValidationMessage()
-                : page.getPasswordValidationMessage();
+                // Kiểm tra vẫn không truy cập được trang bảo vệ
+                page.openBookingList();
 
-        Assert.assertFalse(
-                validationMessage.isBlank(),
-                testCaseId + ": Validation phải hiển thị");
-
-        Assert.assertEquals(
-                page.getCurrentPath(), "/auth/login");
-
-        Assert.assertFalse(page.isLoggedIn());
-
-        // Kiểm tra vẫn không truy cập được trang bảo vệ
-        page.openBookingList();
-
-        Assert.assertEquals(
-                page.getCurrentPath(), "/auth/login");
-    }
+                Assert.assertEquals(
+                                page.getCurrentPath(), "/auth/login");
+        }
 }

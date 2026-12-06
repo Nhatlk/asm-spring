@@ -4,6 +4,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -28,6 +30,11 @@ public class MailServiceImpl implements MailService {
 
     // Dùng synchronizedList để an toàn khi nhiều người đặt lịch cùng lúc
     private final List<MailInfo> queueList = Collections.synchronizedList(new ArrayList<>());
+
+    // 1. Khai báo Queue an toàn đa luồng (Không cần synchronizedList)
+    // dùng array thì hiệu năng ko tốt hơn 
+    // nếu chạy đa luồng thì nên dùng ConcurrentLinkedQueue
+    //private final Queue<MailInfo> mailQueue = new ConcurrentLinkedQueue<>();
 
     @Override
     public void send(MailInfo mail) throws MessagingException {

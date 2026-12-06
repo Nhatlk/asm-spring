@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="CareerPath Parallel Suite" parallel="classes" thread-count="2">
+    <test name="Selenium Tests">
+        <packages>
+            <package name="com.edu.selenium.tests"/>
+        </packages>
+    </test>
+</suite>

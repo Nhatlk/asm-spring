@@ -72,11 +72,15 @@ jobs:
           retention-days: 30
 
   selenium-smoke:
-    name: Selenium Smoke Test
+    name: Selenium Smoke Test (${{ matrix.browser }})
     needs: build
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome-headless, edge-headless]
 
     env:
       CI_DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'CareerPath@2026!' }}
@@ -153,11 +157,11 @@ jobs:
           done
           curl -fsS http://localhost:8080/auth/login >/dev/null
 
-      - name: Run Selenium Smoke Tests (Headless)
+      - name: Run Selenium Smoke Tests (${{ matrix.browser }})
         working-directory: selenium-tests
         run: >
           mvn -B -ntp test
-          -Dbrowser=chrome-headless
+          -Dbrowser=${{ matrix.browser }}
           -Dgroups=smoke
           -Daether.connector.basic.threads=2
           -Daether.transport.http.retryHandler.count=5
@@ -166,10 +170,10 @@ jobs:
         if: failure()
         run: tail -n 120 edu/app.log || true
 
-      - name: Upload Selenium & TestNG Report
+      - name: Upload Selenium & TestNG Report (${{ matrix.browser }})
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: selenium-smoke-report
+          name: selenium-smoke-report-${{ matrix.browser }}
           path: selenium-tests/reports/
           retention-days: 30

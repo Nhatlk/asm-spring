@@ -1,0 +1,15 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="CareerPath Cross-Browser Suite" parallel="false">
+    <test name="Chrome Tests">
+        <parameter name="xmlBrowser" value="chrome"/>
+        <packages>
+            <package name="com.edu.selenium.tests"/>
+        </packages>
+    </test>
+    <test name="Edge Tests">
+        <parameter name="xmlBrowser" value="edge"/>
+        <packages>
+            <package name="com.edu.selenium.tests"/>
+        </packages>
+    </test>
+</suite>

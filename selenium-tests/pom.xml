@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+        https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
@@ -22,6 +22,8 @@
         <browser>chrome</browser>
 
         <report.dir>${project.basedir}/reports/${maven.build.timestamp}_${browser}</report.dir>
+        
+        <suiteFile>testng-parallel.xml</suiteFile>
     </properties>
 
     <dependencies>
@@ -58,33 +60,31 @@
         </dependency>
 
     </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
 
-   <build>
-    <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>${suiteFile}</suiteXmlFile>
+                    </suiteXmlFiles>
 
-        <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <version>3.13.0</version>
-        </plugin>
+                    <systemPropertyVariables>
+                        <browser>${browser}</browser>
+                        <run.dir>${report.dir}</run.dir>
+                    </systemPropertyVariables>
 
-        <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.2.5</version>
-
-            <configuration>
-
-                <systemPropertyVariables>
-                    <browser>${browser}</browser>
-                    <run.dir>${report.dir}</run.dir>
-                </systemPropertyVariables>
-
-                <reportsDirectory>${report.dir}/surefire</reportsDirectory>
-
-            </configuration>
-        </plugin>
-
-    </plugins>
-</build>
+                    <reportsDirectory>${report.dir}/surefire</reportsDirectory>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
