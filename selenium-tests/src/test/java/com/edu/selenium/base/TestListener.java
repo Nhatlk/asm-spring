@@ -1,5 +1,6 @@
 package com.edu.selenium.base;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +17,8 @@ import org.testng.ITestResult;
 
 import com.edu.selenium.utils.ScreenshotUtils;
 import com.edu.selenium.utils.TestRunContext;
+
+import io.qameta.allure.Allure;
 
 public class TestListener implements ITestListener {
 
@@ -128,7 +131,6 @@ public class TestListener implements ITestListener {
             String testName) {
 
         try {
-
             if (result.getInstance() instanceof BaseTest test) {
 
                 Path path = ScreenshotUtils.capture(
@@ -136,9 +138,15 @@ public class TestListener implements ITestListener {
                         testClass,
                         testName);
 
-                result.setAttribute(
-                        "screenshotPath",
-                        path.toString());
+                result.setAttribute("screenshotPath", path.toString());
+
+                // Đính kèm ảnh chụp màn hình vào Allure Report
+                byte[] imageBytes = Files.readAllBytes(path);
+                Allure.addAttachment(
+                        "Failure Screenshot - " + testName,
+                        "image/png",
+                        new ByteArrayInputStream(imageBytes),
+                        ".png");
 
                 return path.toString();
             }
@@ -146,9 +154,7 @@ public class TestListener implements ITestListener {
             return "Unavailable: not a BaseTest";
 
         } catch (Exception e) {
-
-            return "Capture failed: "
-                    + firstLine(e.getMessage());
+            return "Capture failed: " + firstLine(e.getMessage());
         }
     }
 
