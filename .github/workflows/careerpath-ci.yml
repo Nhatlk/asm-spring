@@ -177,3 +177,17 @@ jobs:
           name: selenium-smoke-report-${{ matrix.browser }}
           path: selenium-tests/reports/
           retention-days: 30
+      - name: Generate Allure Report (${{ matrix.browser }})
+        if: always()
+        working-directory: selenium-tests
+        run: >
+          mvn -B -ntp allure:report
+          -Daether.connector.basic.threads=2
+          -Daether.transport.http.retryHandler.count=5
+      - name: Upload Allure HTML Report (${{ matrix.browser }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-${{ matrix.browser }}
+          path: selenium-tests/target/site/allure-maven-plugin/
+          retention-days: 30
