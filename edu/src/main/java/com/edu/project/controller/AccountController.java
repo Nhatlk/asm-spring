@@ -63,10 +63,10 @@ public class AccountController {
         // Xử lý Remember Me (Lưu cookie 10 ngày = 240 giờ)
         if (remember) {
             cookieService.add("user", username.trim(), 240);
-            cookieService.add("pass", password, 240);
+            //cookieService.add("pass", password, 240);
         } else {
             cookieService.remove("user");
-            cookieService.remove("pass");
+            //cookieService.remove("pass");
         }
 
         // Chuyển sang DTO UserInfo gọn nhẹ trước khi lưu Session
