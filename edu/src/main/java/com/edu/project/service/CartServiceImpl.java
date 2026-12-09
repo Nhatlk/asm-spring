@@ -13,7 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Service("cartService")
-@SessionScope // Mỗi phiên trình duyệt có một giỏ đặt lịch độc lập
+@SessionScope // Mỗi phiên trình duyệt có một giỏ đặt lịch độc lập không như @bean bình thường 
+// khi app start thì nó nạp ngay mà khi có người dùng thì nó sẽ tạo ra 1 instance duy nhất cho tất cả người dùng
 public class CartServiceImpl implements CartService {
 
     @Autowired
