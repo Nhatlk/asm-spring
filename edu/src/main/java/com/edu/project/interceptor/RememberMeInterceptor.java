@@ -1,6 +1,7 @@
 package com.edu.project.interceptor;
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
+import com.edu.project.service.cart.CartService;
 import com.edu.project.service.cookie.CookieService;
 import com.edu.project.service.rememberMe.RememberMeService;
 
@@ -21,6 +22,9 @@ public class RememberMeInterceptor implements HandlerInterceptor {
     @Autowired
     private CookieService cookieService;
 
+    @Autowired
+private CartService cartService;
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         var session = request.getSession();
@@ -37,9 +41,12 @@ public class RememberMeInterceptor implements HandlerInterceptor {
             // }
             Cookie cookie = cookieService.get(RememberMeService.COOKIE_NAME);
             if (cookie != null) {
-                UserInfo user = rememberMeService.autoLoginAndRotate(cookie.getValue());
+                UserInfoDto user = rememberMeService.autoLoginAndRotate(cookie.getValue());
                 if (user != null) {
                     session.setAttribute("currentUser", user);
+                    cartService.mergeGuestCartToDb(user.getId()); // Gộp giỏ tạm nếu có
+                    // Cửa 1 (AccountController — POST /auth/login): Khi người dùng tự nhập tài khoản/mật khẩu.
+                    //  Cửa 2 (RememberMeInterceptor): Khi session hết hạn 15 phút và hệ thống tự khôi phục currentUser từ cookie remember_me — luồng này không hề đi qua AccountController.
                 }
             }
         }

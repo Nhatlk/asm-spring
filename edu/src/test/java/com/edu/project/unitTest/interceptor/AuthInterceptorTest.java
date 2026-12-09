@@ -1,7 +1,7 @@
 package com.edu.project.unitTest.interceptor;
 
 import com.edu.project.config.InterceptorConfig;
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.unitTest.*;
 import com.edu.project.interceptor.AuthInterceptor;
 import com.edu.project.interceptor.LogInterceptor;
@@ -79,7 +79,7 @@ class AuthInterceptorTest {
 
                 if (!"GUEST".equals(role)) {
 
-                        UserInfo user = UserInfo.fromAccount(
+                        UserInfoDto user = UserInfoDto.fromAccount(
                                         AccountFixture.student());
 
                         user.setRole(role);

@@ -22,6 +22,7 @@
               <span class="badge" th:classappend="*{active} ? 'bg-success' : 'bg-secondary'" th:text="*{active} ? 'Đang mở đăng ký' : 'Tạm ngưng'"></span>
             </div>
             <h3 class="fw-bold text-primary mb-3" th:text="*{name}">Tên gói tư vấn</h3>
+            <img th:if="*{image != null and !#strings.isEmpty(image)}" th:src="*{image}" th:alt="*{name}" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 280px; object-fit: cover" />
             <p class="lead fs-6 text-secondary" th:text="*{description}">Mô tả chi tiết</p>
           </div>
 

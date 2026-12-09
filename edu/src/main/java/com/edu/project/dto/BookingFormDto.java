@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class BookingForm {
+public class BookingFormDto {
 
     @NotBlank(message = "Họ tên người đặt không được để trống")
     private String fullName;

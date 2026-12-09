@@ -1,6 +1,6 @@
 package com.edu.project.service.rememberMe;
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.Account;
 import com.edu.project.entity.PersistentLogin;
 import com.edu.project.repo.PersistentLoginRepo;
@@ -48,7 +48,7 @@ public class RememberMeService {
 
     // 2. Xác thực + Xoay vòng Token + Phát hiện đánh cắp (Mức 3 & 4)
     @Transactional
-    public UserInfo autoLoginAndRotate(String cookieValue) {
+    public UserInfoDto autoLoginAndRotate(String cookieValue) {
         if (cookieValue == null || !cookieValue.contains(":")) {
             return null;
         }
@@ -92,7 +92,7 @@ public class RememberMeService {
         persistentLoginRepo.save(record);
 
         cookieService.addSecureCookie(COOKIE_NAME, series + ":" + newRawToken, EXPIRE_SECONDS);
-        return UserInfo.fromAccount(acc);
+        return UserInfoDto.fromAccount(acc);
     }
 
     // 3. Xóa phiên của đúng thiết bị hiện tại khi Logout

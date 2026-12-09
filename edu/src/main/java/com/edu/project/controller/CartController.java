@@ -1,8 +1,9 @@
 package com.edu.project.controller;
 
 import com.edu.project.entity.Consultant;
-import com.edu.project.service.CartService;
 import com.edu.project.service.ConsultationService;
+import com.edu.project.service.cart.CartService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -28,6 +29,12 @@ public class CartController {
         model.addAttribute("totalCount", cartService.getTotalCount());
         model.addAttribute("totalAmount", cartService.getTotalAmount());
         model.addAttribute("consultants", consultationService.getAllConsultants());
+        model.addAttribute("timeSlots", java.util.List.of(
+            "08:00 - 09:00",
+            "09:30 - 10:30",
+            "14:00 - 15:00",
+            "15:30 - 16:30",
+            "19:30 - 20:30 (Online)"));
         return "cart/view";
     }
 

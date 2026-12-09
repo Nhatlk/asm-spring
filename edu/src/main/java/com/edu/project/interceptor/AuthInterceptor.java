@@ -1,7 +1,7 @@
 package com.edu.project.interceptor;
 
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -18,7 +18,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String uri = request.getRequestURI();
         HttpSession session = request.getSession();
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
 
         // 1. Chưa đăng nhập -> Lưu URL quay lại (kèm query string, tránh lưu POST gây lỗi 405)
         if (user == null) {

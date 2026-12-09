@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor 
 @AllArgsConstructor 
 @Builder 
-public class MailInfo {
+public class MailInfoDto {
     @Builder.Default
     private String from = "CareerPath Portal <noreply@careerpath.edu.vn>";
     private String to;

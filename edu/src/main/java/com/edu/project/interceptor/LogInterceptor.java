@@ -1,6 +1,6 @@
 package com.edu.project.interceptor;
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -18,7 +18,7 @@ public class LogInterceptor implements HandlerInterceptor {
         String uri = request.getRequestURI();
         HttpSession session = request.getSession(false); // false not false cho biến 
                                     // false: chỉ kiểm tra xem có session nào chưa, chưa thì trả về null ko tạo mới
-        UserInfo user = (session != null) ? (UserInfo) session.getAttribute("currentUser") : null;
+        UserInfoDto user = (session != null) ? (UserInfoDto) session.getAttribute("currentUser") : null;
 
         String actor = (user != null) ? user.getUsername() + " (" + user.getRole() + ")" : "Guest";
         String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
