@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Builder.Default;
 
 import java.io.Serializable;
 
@@ -19,6 +20,8 @@ public class UserInfo implements Serializable {
     private String email;
     private String role; // ADMIN / CONSULTANT / STUDENT
     private Integer consultantId; // Khác null nếu là CONSULTANT
+    @Default
+    private int session_version = 1;
 
     public boolean isAdmin() {
         return "ADMIN".equalsIgnoreCase(this.role);
@@ -36,7 +39,7 @@ public class UserInfo implements Serializable {
         if (acc == null) return null;
         return UserInfo.builder()
                 .id(acc.getId())
-                .username(acc.getUsername())
+                // .username(acc.getUsername())
                 .fullname(acc.getFullname())
                 .email(acc.getEmail())
                 .role(acc.getRole())

@@ -19,265 +19,265 @@ import com.edu.selenium.utils.TestRunContext;
 
 public class TestListener implements ITestListener {
 
-  private static final Logger log = LogManager.getLogger(TestListener.class);
+    private static final Logger log = LogManager.getLogger(TestListener.class);
 
-  private static final Logger failureLog = LogManager.getLogger("FailureDetails");
+    private static final Logger failureLog = LogManager.getLogger("FailureDetails");
 
-  // =====================================
-  // TEST LIFECYCLE
-  // =====================================
+    // =====================================
+    // TEST LIFECYCLE
+    // =====================================
 
-  @Override
-  public void onStart(ITestContext context) {
+    @Override
+    public void onStart(ITestContext context) {
 
-    log.info(
-        "[RUN DIRECTORY] {}",
-        TestRunContext.getRunDirectory());
+        log.info(
+                "[RUN DIRECTORY] {}",
+                TestRunContext.getRunDirectory());
 
-    log.info(
-        "[BROWSER] {}",
-        System.getProperty("browser", "chrome"));
-  }
-
-  @Override
-  public void onTestStart(ITestResult result) {
-
-    log.info("========================");
-
-    log.info(
-        "[START] {}",
-        getTestName(result));
-  }
-
-  @Override
-  public void onTestSuccess(ITestResult result) {
-
-    log.info(
-        "[PASS] {}",
-        getTestName(result));
-  }
-
-  @Override
-  public void onTestSkipped(ITestResult result) {
-
-    log.warn(
-        "[SKIP] {}",
-        getTestName(result));
-  }
-
-  // =====================================
-  // HANDLE FAILURE
-  // =====================================
-
-  @Override
-  public void onTestFailure(ITestResult result) {
-
-    String testName = getTestName(result);
-
-    String testClass = result.getTestClass()
-        .getRealClass()
-        .getSimpleName();
-
-    Throwable error = result.getThrowable();
-
-    String errorType = error == null
-        ? "Unknown"
-        : error.getClass().getSimpleName();
-
-    String message = error == null
-        ? "No error message"
-        : firstLine(error.getMessage());
-
-    String location = findErrorLocation(error);
-
-    String screenshot = captureScreenshot(
-        result, testClass, testName);
-
-    long duration = result.getEndMillis()
-        - result.getStartMillis();
-
-    failureLog.error("""
-
-        ========================================
-        [FAIL] {}
-        [CLASS] {}
-        [ERROR TYPE] {}
-        [ERROR MESSAGE] {}
-        [LOCATION] {}
-        [DURATION] {} ms
-        [SCREENSHOT] {}
-        ========================================
-        """,
-        testName,
-        testClass,
-        errorType,
-        message,
-        location,
-        duration,
-        screenshot);
-  }
-
-  // =====================================
-  // SCREENSHOT
-  // =====================================
-
-  private String captureScreenshot(
-      ITestResult result,
-      String testClass,
-      String testName) {
-
-    try {
-
-      if (result.getInstance() instanceof BaseTest test) {
-
-        Path path = ScreenshotUtils.capture(
-            test.getDriver(),
-            testClass,
-            testName);
-
-        result.setAttribute(
-            "screenshotPath",
-            path.toString());
-
-        return path.toString();
-      }
-
-      return "Unavailable: not a BaseTest";
-
-    } catch (Exception e) {
-
-      return "Capture failed: "
-          + firstLine(e.getMessage());
+        log.info(
+                "[BROWSER] {}",
+                System.getProperty("browser", "chrome"));
     }
-  }
+  
+    @Override
+    public void onTestStart(ITestResult result) {
 
-  // =====================================
-  // HELPER METHODS
-  // =====================================
+        log.info("========================");
 
-  private String getTestName(ITestResult result) {
-
-    Object[] parameters = result.getParameters();
-
-    if (parameters != null
-        && parameters.length > 0
-        && parameters[0] instanceof String id
-        && id.startsWith("TC_")) {
-
-      return id + " - "
-          + result.getName();
+        log.info(
+                "[START] {}",
+                getTestName(result));
     }
 
-    return result.getName();
-  }
+    @Override
+    public void onTestSuccess(ITestResult result) {
 
-  private String firstLine(String message) {
-
-    if (message == null || message.isBlank()) {
-      return "No message";
+        log.info(
+                "[PASS] {}",
+                getTestName(result));
     }
 
-    return message.split("\\R", 2)[0];
-  }
+    @Override
+    public void onTestSkipped(ITestResult result) {
 
-  private String findErrorLocation(Throwable error) {
-
-    if (error == null) {
-      return "Unknown";
+        log.warn(
+                "[SKIP] {}",
+                getTestName(result));
     }
 
-    return Arrays.stream(error.getStackTrace())
-        .filter(frame -> frame.getClassName()
-            .startsWith("com.edu.selenium"))
-        .findFirst()
-        .map(StackTraceElement::toString)
-        .orElse("Unknown");
-  }
+    // =====================================
+    // HANDLE FAILURE
+    // =====================================
 
-  // =====================================
-  // SUMMARY REPORT
-  // =====================================
+    @Override
+    public void onTestFailure(ITestResult result) {
 
-  @Override
-  public void onFinish(ITestContext context) {
+        String testName = getTestName(result);
 
-    int passed = context.getPassedTests().size();
-    int failed = context.getFailedTests().size();
-    int skipped = context.getSkippedTests().size();
+        String testClass = result.getTestClass()
+                .getRealClass()
+                .getSimpleName();
 
-    int total = passed + failed + skipped;
+        Throwable error = result.getThrowable();
 
-    double passRate = passed + failed == 0
-        ? 0
-        : passed * 100.0 / (passed + failed);
+        String errorType = error == null
+                ? "Unknown"
+                : error.getClass().getSimpleName();
 
-    StringBuilder report = new StringBuilder();
+        String message = error == null
+                ? "No error message"
+                : firstLine(error.getMessage());
 
-    report.append("""
-        ========================================
-        CAREERPATH - SELENIUM TEST SUMMARY
-        ========================================
-        """);
+        String location = findErrorLocation(error);
 
-    report.append("Context: ")
-        .append(context.getName())
-        .append("\n");
+        String screenshot = captureScreenshot(
+                result, testClass, testName);
 
-    report.append("Browser: ")
-        .append(
-            System.getProperty("browser", "chrome"))
-        .append("\n");
+        long duration = result.getEndMillis()
+                - result.getStartMillis();
 
-    report.append("Total: ")
-        .append(total).append("\n");
+        failureLog.error("""
 
-    report.append("Passed: ")
-        .append(passed).append("\n");
-
-    report.append("Failed: ")
-        .append(failed).append("\n");
-
-    report.append("Skipped: ")
-        .append(skipped).append("\n");
-
-    report.append(
-        String.format(
-            Locale.ROOT,
-            "Pass rate: %.2f%%%n",
-            passRate));
-
-    report.append("\nFAILED TEST CASES:\n");
-
-    context.getFailedTests()
-        .getAllResults()
-        .stream()
-        .map(this::getTestName)
-        .sorted()
-        .forEach(name -> report.append("- ")
-            .append(name)
-            .append("\n"));
-
-    report.append(
-        "\n========================================\n");
-
-    log.info("\n{}", report.toString());
-
-    try {
-
-      Files.createDirectories(
-          TestRunContext.getRunDirectory());
-
-      Files.writeString(
-          TestRunContext.getSummaryFile(),
-          report.toString(),
-          StandardOpenOption.CREATE,
-          StandardOpenOption.APPEND);
-
-    } catch (IOException e) {
-
-      log.error(
-          "Không thể ghi Summary: {}",
-          e.getMessage());
+                ========================================
+                [FAIL] {}
+                [CLASS] {}
+                [ERROR TYPE] {}
+                [ERROR MESSAGE] {}
+                [LOCATION] {}
+                [DURATION] {} ms
+                [SCREENSHOT] {}
+                ========================================
+                """,
+                testName,
+                testClass,
+                errorType,
+                message,
+                location,
+                duration,
+                screenshot);
     }
-  }
+
+    // =====================================
+    // SCREENSHOT
+    // =====================================
+
+    private String captureScreenshot(
+            ITestResult result,
+            String testClass,
+            String testName) {
+
+        try {
+
+            if (result.getInstance() instanceof BaseTest test) {
+
+                Path path = ScreenshotUtils.capture(
+                        test.getDriver(),
+                        testClass,
+                        testName);
+
+                result.setAttribute(
+                        "screenshotPath",
+                        path.toString());
+
+                return path.toString();
+            }
+
+            return "Unavailable: not a BaseTest";
+
+        } catch (Exception e) {
+
+            return "Capture failed: "
+                    + firstLine(e.getMessage());
+        }
+    }
+
+    // =====================================
+    // HELPER METHODS
+    // =====================================
+
+    private String getTestName(ITestResult result) {
+
+        Object[] parameters = result.getParameters();
+
+        if (parameters != null
+                && parameters.length > 0
+                && parameters[0] instanceof String id
+                && id.startsWith("TC_")) {
+
+            return id + " - "
+                    + result.getName();
+        }
+
+        return result.getName();
+    }
+
+    private String firstLine(String message) {
+
+        if (message == null || message.isBlank()) {
+            return "No message";
+        }
+
+        return message.split("\\R", 2)[0];
+    }
+
+    private String findErrorLocation(Throwable error) {
+
+        if (error == null) {
+            return "Unknown";
+        }
+
+        return Arrays.stream(error.getStackTrace())
+                .filter(frame -> frame.getClassName()
+                        .startsWith("com.edu.selenium"))
+                .findFirst()
+                .map(StackTraceElement::toString)
+                .orElse("Unknown");
+    }
+
+    // =====================================
+    // SUMMARY REPORT
+    // =====================================
+
+    @Override
+    public void onFinish(ITestContext context) {
+
+        int passed = context.getPassedTests().size();
+        int failed = context.getFailedTests().size();
+        int skipped = context.getSkippedTests().size();
+
+        int total = passed + failed + skipped;
+
+        double passRate = passed + failed == 0
+                ? 0
+                : passed * 100.0 / (passed + failed);
+
+        StringBuilder report = new StringBuilder();
+
+        report.append("""
+                ========================================
+                CAREERPATH - SELENIUM TEST SUMMARY
+                ========================================
+                """);
+
+        report.append("Context: ")
+                .append(context.getName())
+                .append("\n");
+
+        report.append("Browser: ")
+                .append(
+                        System.getProperty("browser", "chrome"))
+                .append("\n");
+
+        report.append("Total: ")
+                .append(total).append("\n");
+
+        report.append("Passed: ")
+                .append(passed).append("\n");
+
+        report.append("Failed: ")
+                .append(failed).append("\n");
+
+        report.append("Skipped: ")
+                .append(skipped).append("\n");
+
+        report.append(
+                String.format(
+                        Locale.ROOT,
+                        "Pass rate: %.2f%%%n",
+                        passRate));
+
+        report.append("\nFAILED TEST CASES:\n");
+
+        context.getFailedTests()
+                .getAllResults()
+                .stream()
+                .map(this::getTestName)
+                .sorted()
+                .forEach(name -> report.append("- ")
+                        .append(name)
+                        .append("\n"));
+
+        report.append(
+                "\n========================================\n");
+
+        log.info("\n{}", report.toString());
+
+        try {
+
+            Files.createDirectories(
+                    TestRunContext.getRunDirectory());
+
+            Files.writeString(
+                    TestRunContext.getSummaryFile(),
+                    report.toString(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
+
+        } catch (IOException e) {
+
+            log.error(
+                    "Không thể ghi Summary: {}",
+                    e.getMessage());
+        }
+    }
 }

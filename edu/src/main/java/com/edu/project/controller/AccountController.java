@@ -5,10 +5,14 @@ import com.edu.project.entity.Account;
 import com.edu.project.service.AccountService;
 import com.edu.project.service.cookie.*;
 import com.edu.project.service.mail.MailServiceImpl;
+import com.edu.project.service.rememberMe.RememberMeService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,6 +24,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AccountController {
+    @Autowired
+    private RememberMeService rememberMeService;
 
     @Autowired
     private AccountService accountService;
@@ -30,11 +36,12 @@ public class AccountController {
     @Autowired
     private MailServiceImpl mailService;
 
+    @Autowired
+    private HttpServletRequest request;
     // 1. Hiển thị trang Đăng nhập (GET /auth/login)
     @GetMapping("/auth/login")
     public String showLoginForm(Model model) {
-        model.addAttribute("savedUsername", cookieService.getValue("user"));
-        model.addAttribute("savedPassword", cookieService.getValue("pass"));
+        //model.addAttribute("savedUsername", cookieService.getValue("user"));
         return "account/login";
     }
 
@@ -62,15 +69,21 @@ public class AccountController {
 
         // Xử lý Remember Me (Lưu cookie 10 ngày = 240 giờ)
         if (remember) {
-            cookieService.add("user", username.trim(), 240);
-            cookieService.add("pass", password, 240);
+            // cookieService.add("user", username.trim(), 240);
+            // cookieService.add("pass", password, 240);
+            rememberMeService.clearCurrentDevice(cookieService.getRawValue(RememberMeService.COOKIE_NAME));
+            rememberMeService.createRememberMe(acc);
         } else {
-            cookieService.remove("user");
-            cookieService.remove("pass");
+            // cookieService.remove("user");
+            // cookieService.remove("pass");
+            rememberMeService.clearCurrentDevice(cookieService.getRawValue(RememberMeService.COOKIE_NAME));
         }
 
         // Chuyển sang DTO UserInfo gọn nhẹ trước khi lưu Session
         UserInfo userInfo = UserInfo.fromAccount(acc);
+        System.out.println("Session ID cũ:  " + session.getId());
+        request.changeSessionId(); // Giữ nguyên dữ liệu session nhưng cấp mã JSESSIONID mới toanh
+        System.out.println("Session ID mới: " + session.getId());
         session.setAttribute("currentUser", userInfo);
         redirectAttributes.addFlashAttribute("successMessage", "Xin chào, " + userInfo.getFullname() + "!");
 
@@ -87,7 +100,9 @@ public class AccountController {
     // 3. Đăng xuất (GET /auth/logout)
     @GetMapping("/auth/logout")
     public String logout(HttpSession session) {
-        session.removeAttribute("currentUser");
+        // session.removeAttribute("currentUser");
+        rememberMeService.clearCurrentDevice(cookieService.getRawValue(RememberMeService.COOKIE_NAME));
+        session.invalidate();
         return "redirect:/auth/login";
     }
 
@@ -121,7 +136,6 @@ public class AccountController {
         if (result.hasErrors() || passwordMismatch) {
             return "account/sign-up";
         }
-
         accountService.registerNewStudent(account);
         mailService.sendWelcomeAccount(account);
         redirectAttributes.addFlashAttribute("successMessage",

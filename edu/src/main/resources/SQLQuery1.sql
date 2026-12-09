@@ -80,6 +80,20 @@ CREATE TABLE BookingDetails (
         REFERENCES Consultants(id)
 );
 GO
+-- Bảng lưu phiên đăng nhập Remember Me (Series + Token Rotation)
+IF OBJECT_ID('dbo.PersistentLogins', 'U') IS NULL
+BEGIN
+    CREATE TABLE PersistentLogins (
+        series      VARCHAR(64)  PRIMARY KEY,
+        account_id  INT          NOT NULL,
+        token_hash  VARCHAR(64)  NOT NULL,
+        last_used   DATETIME2    NOT NULL DEFAULT GETDATE(),
+        expires_at  DATETIME2    NOT NULL,
+        CONSTRAINT FK_PersistentLogins_Accounts
+            FOREIGN KEY (account_id) REFERENCES Accounts(id) ON DELETE CASCADE
+    );
+END;
+GO
 
 -- =========================================================================
 -- DỮ LIỆU MẪU (SAMPLE DATA)

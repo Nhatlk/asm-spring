@@ -31,7 +31,10 @@
 		<java.version>21</java.version>
 	</properties>
 	<dependencies>
-
+		<dependency>
+				<groupId>org.springframework.security</groupId>
+				<artifactId>spring-security-crypto</artifactId>
+		</dependency>
 	<!-- Starter chuẩn chứa trọn bộ công cụ test của Spring Boot -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
