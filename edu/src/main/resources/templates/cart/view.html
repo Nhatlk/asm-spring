@@ -37,8 +37,38 @@
             </thead>
             <tbody>
               <tr th:each="item : ${cartItems}">
-                <td class="fw-semibold" th:text="${item.packageName}"></td>
-                <td><span class="badge bg-info text-dark" th:text="${item.durationMinutes + ' phút'}"></span></td>
+                <td>
+                  <div class="fw-semibold" th:text="${item.packageName}"></div>
+
+                  <!-- Form chọn Chuyên viên, Ngày và Khung giờ ngay trong giỏ -->
+                  <form th:action="@{/cart/update-schedule}" method="post" class="row g-1 mt-1 align-items-center">
+                    <input type="hidden" name="packageId" th:value="${item.packageId}" />
+
+                    <div class="col-md-5">
+                      <select name="consultantId" class="form-select form-select-sm">
+                        <option value="">-- Chuyên viên (tự chọn) --</option>
+                        <option th:each="c : ${consultants}" th:value="${c.id}" th:text="${c.consultantName}" th:selected="${item.consultantId != null and item.consultantId == c.id}"></option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-3">
+                      <input type="date" name="preferredDate" th:value="${item.preferredDate}" class="form-control form-control-sm" />
+                    </div>
+
+                    <div class="col-md-3">
+                      <select name="preferredTime" class="form-select form-select-sm">
+                        <option value="">-- Giờ --</option>
+                        <option th:each="slot : ${timeSlots}" th:value="${slot}" th:text="${slot}" th:selected="${item.preferredTime != null and item.preferredTime == slot}"></option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-1">
+                      <button type="submit" class="btn btn-sm btn-outline-primary w-100" title="Lưu lịch hẹn">✓</button>
+                    </div>
+                  </form>
+                </td>
+                <!-- <td><span class="badge bg-info text-dark" th:text="${item.durationMinutes + ' phút'}"></span></td> fixed-->
+                <td><span class="badge bg-info text-dark" th:text="${item.duration + ' phút'}"></span></td>
                 <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
                 <td>
                   <form th:action="@{/cart/update}" method="post" class="d-flex">

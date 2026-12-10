@@ -1,13 +1,15 @@
 package com.edu.project.controller;
 
-import com.edu.project.dto.BookingForm;
-import com.edu.project.dto.CartItem;
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.BookingFormDto;
+import com.edu.project.dto.CartItemDto;
+import com.edu.project.dto.UserInfoDto;
+import com.edu.project.entity.Booking;
 import com.edu.project.entity.Consultant;
 import com.edu.project.entity.ConsultationPackage;
 import com.edu.project.service.BookingService;
-import com.edu.project.service.CartService;
 import com.edu.project.service.ConsultationService;
+import com.edu.project.service.cart.CartService;
+
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,14 +59,14 @@ public class BookingController {
     public String showForm(@RequestParam(value = "packageId", required = false) Integer packageId,
             HttpSession session,
             Model model) {
-        BookingForm form = new BookingForm();
+        BookingFormDto form = new BookingFormDto();
 
         if (packageId != null && consultationService.getPackageById(packageId) != null) {
             form.setConsultationPackageId(packageId);
         }
 
         // Tự động điền sẵn họ tên và email nếu người dùng đã đăng nhập
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user != null) {
             form.setFullName(user.getFullname());
             form.setEmail(user.getEmail());
@@ -76,7 +78,7 @@ public class BookingController {
 
     // 2. Xử lý đặt lịch từ Form -> Lưu xuống SQL Server (POST /booking/save)
     @PostMapping("/save")
-    public String saveBooking(@Valid @ModelAttribute("bookingForm") BookingForm bookingForm,
+    public String saveBooking(@Valid @ModelAttribute("bookingForm") BookingFormDto bookingForm,
             BindingResult result,
             HttpSession session,
             RedirectAttributes redirectAttributes,
@@ -86,14 +88,14 @@ public class BookingController {
             return "booking/form";
         }
 
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
 
         // Chuyển thông tin form thành 1 mục để dùng chung luồng lưu DB của
         // BookingService
-        CartItem singleItem = CartItem.builder()
+        CartItemDto singleItem = CartItemDto.builder()
                 .packageId(bookingForm.getConsultationPackageId())
                 .consultantId(bookingForm.getConsultantId())
                 .preferredDate(bookingForm.getPreferredDate())
@@ -112,7 +114,7 @@ public class BookingController {
     public String checkoutCart(@RequestParam(value = "note", required = false) String note,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -132,7 +134,7 @@ public class BookingController {
     // 4. Hiển thị danh sách lịch đã đặt theo vai trò (GET /booking/list)
     @GetMapping("/list")
     public String listBookings(HttpSession session, Model model) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -150,7 +152,7 @@ public class BookingController {
     public String cancelBooking(@PathVariable("id") Integer id,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -162,5 +164,42 @@ public class BookingController {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy lịch đặt này!");
         }
         return "redirect:/booking/list";
+    }
+
+    // 6. Xem chi tiết 1 lịch đặt — có chặn xem trộm đơn người khác (GET
+    // /booking/detail/{id})
+    @GetMapping("/detail/{id}")
+    public String viewBookingDetail(@PathVariable("id") Integer id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        Booking booking = bookingService.getBookingDetailForUser(id, user);
+        if (booking == null) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không tìm thấy lịch đặt #BK0" + id + " hoặc bạn không có quyền xem lịch này!");
+            return "redirect:/booking/list";
+        }
+
+        model.addAttribute("booking", booking);
+        model.addAttribute("totalAmount", bookingService.getTotalAmount(booking));
+        return "booking/detail";
+    }
+
+    // 7. Danh sách các gói tư vấn đã từng đặt của sinh viên (GET
+    // /booking/my-packages)
+    @GetMapping("/my-packages")
+    public String myBookedPackages(HttpSession session, Model model) {
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        model.addAttribute("bookedPackages", bookingService.getBookedPackagesByAccountId(user.getId()));
+        return "booking/my-packages";
     }
 }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Các gói tư vấn đã đặt</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Các gói tư vấn bạn đã từng đặt</h4>
+        <div class="d-flex gap-2">
+          <a th:href="@{/booking/list}" class="btn btn-sm btn-outline-secondary">Lịch đặt của tôi</a>
+          <a th:href="@{/consultation/list}" class="btn btn-sm btn-primary">Khám phá thêm gói</a>
+        </div>
+      </div>
+
+      <div th:if="${#lists.isEmpty(bookedPackages)}" class="card border-0 shadow-sm p-5 text-center bg-white">
+        <p class="text-muted fs-5 mb-3">Bạn chưa đặt gói tư vấn nào (hoặc các lịch trước đó đã bị hủy).</p>
+        <div>
+          <a th:href="@{/consultation/list}" class="btn btn-primary">Xem danh sách gói tư vấn</a>
+        </div>
+      </div>
+
+      <div class="row g-4" th:unless="${#lists.isEmpty(bookedPackages)}">
+        <div class="col-md-6" th:each="pkg : ${bookedPackages}">
+          <div class="card h-100 shadow-sm border-0 bg-white">
+            <img th:if="${pkg.image != null and !#strings.isEmpty(pkg.image)}" th:src="${pkg.image}" th:alt="${pkg.name}" class="card-img-top object-fit-cover" style="height: 180px" />
+
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-info text-dark" th:text="${pkg.category.name}">Loại</span>
+                  <span class="badge" th:classappend="${pkg.active} ? 'bg-success' : 'bg-secondary'" th:text="${pkg.active} ? 'Đang mở' : 'Tạm ngưng'"></span>
+                </div>
+                <h5 class="card-title fw-bold" th:text="${pkg.name}">Tên gói</h5>
+                <p class="text-muted small mb-2" th:text="${pkg.description}">Mô tả</p>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+                <div>
+                  <span class="fs-5 fw-bold text-danger" th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></span>
+                  <span class="text-muted small">/ <span th:text="${pkg.duration}"></span> phút</span>
+                </div>
+                <div class="d-flex gap-1">
+                  <a th:href="@{|/consultation/detail/${pkg.id}|}" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                  <a th:if="${pkg.active}" th:href="@{|/cart/add/${pkg.id}|}" class="btn btn-sm btn-outline-success">+ Đặt lại</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

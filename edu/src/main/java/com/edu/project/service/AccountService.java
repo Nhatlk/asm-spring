@@ -2,7 +2,7 @@ package com.edu.project.service;
 
 import com.edu.project.config.PasswordConfig;
 import com.edu.project.entity.Account;
-import com.edu.project.repo.accountRepo.AccountRepository;
+import com.edu.project.repo.accountRepo.AccountRepo;
 import com.edu.project.service.mail.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,7 +17,7 @@ public class AccountService {
     private BCryptPasswordEncoder passwordEncoder;
 
     @Autowired
-    private AccountRepository accountRepository;
+    private AccountRepo accountRepository;
 
     @Autowired
     private MailService mailService;

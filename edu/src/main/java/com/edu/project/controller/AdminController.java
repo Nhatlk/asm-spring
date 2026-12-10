@@ -138,10 +138,17 @@ public class AdminController {
 
   @PostMapping("/booking/status")
   public String updateBookingStatus(@RequestParam("bookingId") Integer bookingId,
-      @RequestParam("status") String status,
-      RedirectAttributes ra) {
-    bookingService.updateStatus(bookingId, status);
-    ra.addFlashAttribute("successMessage", "Đã cập nhật lịch #BK0" + bookingId + " sang trạng thái " + status + "!");
-    return "redirect:/admin/booking";
+          @RequestParam("status") String status,
+          RedirectAttributes ra) {
+      boolean updated = bookingService.updateStatusSafely(bookingId, status);
+      if (updated) {
+          ra.addFlashAttribute("successMessage",
+                  "Đã cập nhật lịch #BK0" + bookingId + " sang trạng thái " + status + "!");
+      } else {
+          ra.addFlashAttribute("errorMessage",
+                  "Không thể chuyển trạng thái lịch #BK0" + bookingId + " sang " + status
+                          + " (đơn đã hoàn thành/hủy hoặc bước chuyển không hợp lệ)!");
+      }
+      return "redirect:/admin/booking";
   }
 }

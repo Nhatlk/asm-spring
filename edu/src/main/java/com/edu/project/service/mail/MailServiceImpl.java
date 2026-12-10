@@ -13,9 +13,9 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.edu.project.dto.MailInfo;
+import com.edu.project.dto.MailInfoDto;
 import com.edu.project.entity.Account;
-import com.edu.project.dto.BookingRecord;
+import com.edu.project.dto.BookingRecordDto;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -29,7 +29,7 @@ public class MailServiceImpl implements MailService {
     private JavaMailSender mailSender;
 
     // Dùng synchronizedList để an toàn khi nhiều người đặt lịch cùng lúc
-    private final List<MailInfo> queueList = Collections.synchronizedList(new ArrayList<>());
+    private final List<MailInfoDto> queueList = Collections.synchronizedList(new ArrayList<>());
 
     // 1. Khai báo Queue an toàn đa luồng (Không cần synchronizedList)
     // dùng array thì hiệu năng ko tốt hơn 
@@ -37,7 +37,7 @@ public class MailServiceImpl implements MailService {
     //private final Queue<MailInfo> mailQueue = new ConcurrentLinkedQueue<>();
 
     @Override
-    public void send(MailInfo mail) throws MessagingException {
+    public void send(MailInfoDto mail) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "utf-8");
 
@@ -69,7 +69,7 @@ public class MailServiceImpl implements MailService {
     }
 
     @Override
-    public void queue(MailInfo mail) {
+    public void queue(MailInfoDto mail) {
         queueList.add(mail);
     }
 
@@ -77,7 +77,7 @@ public class MailServiceImpl implements MailService {
     @Scheduled(fixedDelay = 3000)
     public void runBackgroundMailWorker() {
         while (!queueList.isEmpty()) {
-            MailInfo mail = queueList.remove(0); // remove và return element
+            MailInfoDto mail = queueList.remove(0); // remove và return element
             try {
                 this.send(mail);
                 System.out.println("✅ [MailService] Đã gửi mail thành công tới: " + mail.getTo());
@@ -92,7 +92,7 @@ public class MailServiceImpl implements MailService {
     // =========================================================================
 
     @Override
-    public void sendBookingConfirmation(BookingRecord record) {
+    public void sendBookingConfirmation(BookingRecordDto record) {
         if (record == null || record.getEmail() == null)
             return;
 

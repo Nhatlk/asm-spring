@@ -40,6 +40,10 @@
           <div class="card h-100 shadow-sm border-0">
             <div class="card-body">
               <span class="badge bg-info text-dark mb-2" th:text="${pkg.category.name}">Loại</span>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-info text-dark" th:text="${pkg.category.name}">Loại</span>
+                <span class="badge" th:classappend="${pkg.active} ? 'bg-success' : 'bg-secondary'" th:text="${pkg.active} ? 'Đang nhận lịch' : 'Tạm ngưng'"></span>
+              </div>
               <h5 class="card-title fw-bold" th:text="${pkg.name}">Tên gói</h5>
               <p class="card-text text-muted small" th:text="${pkg.description}">Mô tả</p>
               <div class="d-flex justify-content-between align-items-center mt-3">
@@ -49,6 +53,7 @@
                 </span>
                 <div>
                   <a th:href="@{/consultation/detail/{id}(id=${pkg.id})}" class="btn btn-sm btn-outline-primary" th:text="#{btn.detail}">Xem chi tiết</a>
+                  <a th:if="${pkg.active}" th:href="@{|/cart/add/${pkg.id}|}" class="btn btn-sm btn-outline-success">+ Giỏ</a>
                   <a th:href="@{/booking/form(packageId=${pkg.id})}" class="btn btn-sm btn-primary" th:text="#{btn.book}">Đặt lịch</a>
                 </div>
               </div>

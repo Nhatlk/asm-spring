@@ -1,8 +1,9 @@
 package com.edu.project.controller;
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.Account;
 import com.edu.project.service.AccountService;
+import com.edu.project.service.cart.CartService;
 import com.edu.project.service.cookie.*;
 import com.edu.project.service.mail.MailServiceImpl;
 import com.edu.project.service.rememberMe.RememberMeService;
@@ -38,6 +39,10 @@ public class AccountController {
 
     @Autowired
     private HttpServletRequest request;
+
+    @Autowired CartService cartService;
+
+
     // 1. Hiển thị trang Đăng nhập (GET /auth/login)
     @GetMapping("/auth/login")
     public String showLoginForm(Model model) {
@@ -80,11 +85,15 @@ public class AccountController {
         }
 
         // Chuyển sang DTO UserInfo gọn nhẹ trước khi lưu Session
-        UserInfo userInfo = UserInfo.fromAccount(acc);
+        UserInfoDto userInfo = UserInfoDto.fromAccount(acc);
         System.out.println("Session ID cũ:  " + session.getId());
         request.changeSessionId(); // Giữ nguyên dữ liệu session nhưng cấp mã JSESSIONID mới toanh
         System.out.println("Session ID mới: " + session.getId());
         session.setAttribute("currentUser", userInfo);
+
+        // Gộp giỏ hàng tạm (RAM) của Guest vào bảng CartItems (DB)
+        cartService.mergeGuestCartToDb(acc.getId());
+        
         redirectAttributes.addFlashAttribute("successMessage", "Xin chào, " + userInfo.getFullname() + "!");
 
         // Quay lại URL bảo mật trước đó nếu bị AuthInterceptor chặn

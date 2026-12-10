@@ -13,7 +13,7 @@ import java.io.Serializable;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserInfo implements Serializable {
+public class UserInfoDto implements Serializable {
     private Integer id;
     private String username;
     private String fullname;
@@ -35,9 +35,9 @@ public class UserInfo implements Serializable {
         return "STUDENT".equalsIgnoreCase(this.role);
     }
 
-    public static UserInfo fromAccount(Account acc) {
+    public static UserInfoDto fromAccount(Account acc) {
         if (acc == null) return null;
-        return UserInfo.builder()
+        return UserInfoDto.builder()
                 .id(acc.getId())
                 // .username(acc.getUsername())
                 .fullname(acc.getFullname())

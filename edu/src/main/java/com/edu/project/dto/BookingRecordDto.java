@@ -15,7 +15,7 @@ import com.edu.project.entity.ConsultationPackage;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder 
-public class BookingRecord {
+public class BookingRecordDto {
     private Long id;
     private String fullName;
     private String email;

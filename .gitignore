@@ -53,3 +53,7 @@ selenium-tests/reports/
 selenium-tests/${report.dir}/
 **/application-local.properties
 selenium-tests_Export1.txt
+=======
+# Personal learning files/
+/edu/backend-source.txt
+/edu/frontend-source.txt

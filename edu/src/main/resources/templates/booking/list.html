@@ -7,16 +7,20 @@
     <section>
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="fw-bold text-primary mb-0" th:text="#{booking.list.title}">Danh Sách Lịch Tư Vấn Đã Đặt</h3>
-        <a th:href="@{/booking/form}" class="btn btn-primary">+ Đặt lịch mới</a>
+        <div class="d-flex gap-2">
+          <a th:href="@{/booking/my-packages}" class="btn btn-outline-primary">Các gói đã từng đặt</a>
+          <a th:href="@{/booking/form}" class="btn btn-primary">+ Đặt lịch mới</a>
+        </div>
       </div>
 
-      <!-- Thông báo thành công sau khi redirect từ Form -->
+      <!-- Thông báo thành công / lỗi -->
       <div th:if="${successMessage != null}" class="alert alert-success shadow-sm">
         <strong th:text="${successMessage}"></strong>
       </div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger shadow-sm" th:text="${errorMessage}"></div>
 
       <div th:if="${#lists.isEmpty(bookings)}" class="alert alert-info text-center p-4" th:text="#{booking.empty}">Chưa có lịch đặt nào.</div>
-      <div th:if="${errorMessage != null}" class="alert alert-danger shadow-sm" th:text="${errorMessage}"></div>
+
       <div class="card shadow-sm border-0" th:unless="${#lists.isEmpty(bookings)}">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
@@ -36,13 +40,13 @@
                 <!-- 1. Mã booking -->
                 <td class="fw-bold" th:text="|#BK0${b.id}|"></td>
 
-                <!-- 2. Sinh viên (lấy từ b.account) -->
+                <!-- 2. Sinh viên -->
                 <td>
                   <div class="fw-bold" th:text="${b.account.fullname}"></div>
                   <small class="text-muted" th:text="${b.account.email}"></small>
                 </td>
 
-                <!-- 3. Gói tư vấn (lặp qua b.bookingDetails) -->
+                <!-- 3. Gói tư vấn -->
                 <td>
                   <div th:each="d : ${b.bookingDetails}" class="mb-2">
                     <span class="fw-bold text-primary" th:text="${d.consultationPackage.name}"></span>
@@ -50,12 +54,12 @@
                   </div>
                 </td>
 
-                <!-- 4. Chuyên viên (lặp qua b.bookingDetails) -->
+                <!-- 4. Chuyên viên -->
                 <td>
                   <div th:each="d : ${b.bookingDetails}" class="mb-2" th:text="${d.consultant.consultantName}"></div>
                 </td>
 
-                <!-- 5. Ngày & Khung giờ (lặp qua b.bookingDetails) -->
+                <!-- 5. Ngày & Khung giờ -->
                 <td>
                   <div th:each="d : ${b.bookingDetails}" class="mb-2">
                     <span class="badge bg-info text-dark" th:text="${d.preferredDate}"></span>
@@ -65,13 +69,13 @@
 
                 <!-- 6. Trạng thái -->
                 <td>
-                  <span class="badge" th:classappend="${b.status == 'CONFIRMED'} ? 'bg-success' : (${b.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark')" th:text="${b.status}"></span>
+                  <span class="badge" th:classappend="${b.status == 'DONE'} ? 'bg-primary' : (${b.status == 'CONFIRMED'} ? 'bg-success' : (${b.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark'))" th:text="${b.status}"></span>
                 </td>
 
-                <!-- 7. Thao tác (thay cho cột Đính kèm cũ không có trong DB) -->
-                <td>
+                <!-- 7. Thao tác -->
+                <td class="text-nowrap">
+                  <a th:href="@{|/booking/detail/${b.id}|}" class="btn btn-sm btn-outline-primary">Chi tiết</a>
                   <a th:if="${b.status == 'NEW'}" th:href="@{|/booking/cancel/${b.id}|}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc muốn hủy lịch này?');">Hủy lịch</a>
-                  <span th:unless="${b.status == 'NEW'}" class="text-muted small">—</span>
                 </td>
               </tr>
             </tbody>

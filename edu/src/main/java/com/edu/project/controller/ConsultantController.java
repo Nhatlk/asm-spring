@@ -1,7 +1,6 @@
 package com.edu.project.controller;
 
-
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.BookingDetail;
 import com.edu.project.service.BookingService;
 import jakarta.servlet.http.HttpSession;
@@ -22,7 +21,7 @@ public class ConsultantController {
 
     @GetMapping("/schedule")
     public String viewSchedule(HttpSession session, Model model) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -40,10 +39,16 @@ public class ConsultantController {
 
     @PostMapping("/booking/status")
     public String updateBookingStatus(@RequestParam("bookingId") Integer bookingId,
-                                      @RequestParam("status") String status,
-                                      RedirectAttributes ra) {
-        bookingService.updateStatus(bookingId, status);
-        ra.addFlashAttribute("successMessage", "Đã cập nhật trạng thái lịch #BK0" + bookingId + " thành " + status + "!");
+            @RequestParam("status") String status,
+            RedirectAttributes ra) {
+        boolean updated = bookingService.updateStatusSafely(bookingId, status);
+        if (updated) {
+            ra.addFlashAttribute("successMessage",
+                    "Đã cập nhật trạng thái lịch #BK0" + bookingId + " thành " + status + "!");
+        } else {
+            ra.addFlashAttribute("errorMessage",
+                    "Không thể chuyển trạng thái lịch #BK0" + bookingId + " sang " + status + "!");
+        }
         return "redirect:/consultant/schedule";
     }
 

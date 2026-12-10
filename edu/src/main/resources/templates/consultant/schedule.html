@@ -14,7 +14,7 @@
       </div>
 
       <div th:if="${successMessage != null}" class="alert alert-success py-2 shadow-sm" th:text="${successMessage}"></div>
-
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
       <div th:if="${#lists.isEmpty(schedules)}" class="alert alert-info text-center p-4 shadow-sm">Hiện tại bạn chưa có lịch hẹn nào được phân công.</div>
 
       <div class="card shadow-sm border-0 bg-white" th:unless="${#lists.isEmpty(schedules)}">

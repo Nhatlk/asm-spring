@@ -2,7 +2,7 @@ package com.edu.project.unitTest.register.service;
 
 
 import com.edu.project.entity.Account;
-import com.edu.project.repo.accountRepo.AccountRepository;
+import com.edu.project.repo.accountRepo.AccountRepo;
 import com.edu.project.service.AccountService;
 import com.edu.project.service.mail.MailService;
 import com.edu.project.unitTest.AccountFixture;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 class AccountServiceRegisterTest {
 
     @Mock
-    private AccountRepository accountRepository;
+    private AccountRepo accountRepository;
 
     @Mock
     private MailService mailService;
