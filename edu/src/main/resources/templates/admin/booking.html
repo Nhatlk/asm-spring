@@ -16,7 +16,7 @@
       </div>
 
       <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
-
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
       <!-- Bộ lọc theo trạng thái -->
       <div class="mb-3 d-flex gap-2">
         <a th:href="@{/admin/booking}" class="btn btn-sm" th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'btn-dark' : 'btn-outline-dark'">Tất cả</a>

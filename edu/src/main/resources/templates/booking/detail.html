@@ -1,0 +1,86 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="|Chi tiết lịch đặt #BK0${booking.id}|">Chi tiết lịch đặt</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-0">Chi tiết lịch đặt <span class="text-primary" th:text="|#BK0${booking.id}|">#BK01</span></h4>
+          <small class="text-muted">Ngày tạo đơn: <span th:text="${booking.bookingDate}"></span></small>
+        </div>
+        <div class="d-flex gap-2">
+          <a th:href="@{/booking/list}" class="btn btn-sm btn-outline-secondary">← Quay lại danh sách</a>
+          <a th:if="${booking.status == 'NEW' and session.currentUser != null and session.currentUser.id == booking.account.id}" th:href="@{|/booking/cancel/${booking.id}|}" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn hủy lịch đặt này?');"> Hủy lịch đặt </a>
+        </div>
+      </div>
+
+      <!-- Thông tin chung của đơn đặt lịch -->
+      <div class="card shadow-sm border-0 bg-white p-3 mb-4">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="small text-muted">Sinh viên đặt lịch</div>
+            <div class="fw-bold" th:text="${booking.account.fullname}"></div>
+            <small class="text-muted" th:text="${booking.account.email}"></small>
+          </div>
+
+          <div class="col-md-4">
+            <div class="small text-muted">Trạng thái đơn</div>
+            <span class="badge fs-6 mt-1" th:classappend="${booking.status == 'DONE'} ? 'bg-primary' : (${booking.status == 'CONFIRMED'} ? 'bg-success' : (${booking.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark'))" th:text="${booking.status == 'NEW'} ? 'Chờ xác nhận (NEW)' : (${booking.status == 'CONFIRMED'} ? 'Đã lên lịch (CONFIRMED)' : (${booking.status == 'DONE'} ? 'Hoàn thành (DONE)' : 'Đã hủy (CANCELLED)'))"> </span>
+          </div>
+
+          <div class="col-md-4 text-md-end">
+            <div class="small text-muted">Tổng chi phí</div>
+            <div class="fs-4 fw-bold text-danger" th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}">0 VNĐ</div>
+          </div>
+
+          <div class="col-12 border-top pt-2" th:if="${booking.note != null and !#strings.isEmpty(booking.note)}">
+            <span class="small text-muted fw-bold">Ghi chú: </span>
+            <span class="small fst-italic" th:text="${booking.note}"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng chi tiết từng buổi tư vấn -->
+      <div class="card shadow-sm border-0 bg-white">
+        <div class="card-header bg-dark text-white fw-bold">Danh sách buổi tư vấn</div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Gói tư vấn</th>
+                <th>Chuyên viên</th>
+                <th>Ngày & Khung giờ</th>
+                <th>Thanh toán</th>
+                <th class="text-end">Đơn giá</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d, stat : ${booking.bookingDetails}">
+                <td class="text-muted" th:text="${stat.count}">1</td>
+                <td>
+                  <a th:href="@{|/consultation/detail/${d.consultationPackage.id}|}" class="fw-semibold text-decoration-none" th:text="${d.consultationPackage.name}">Tên gói</a>
+                  <div class="small text-muted" th:text="|${d.consultationPackage.duration} phút|"></div>
+                </td>
+                <td>
+                  <div class="fw-semibold" th:text="${d.consultant.consultantName}"></div>
+                  <small class="text-muted" th:text="${d.consultant.specialty}"></small>
+                </td>
+                <td>
+                  <span class="badge bg-info text-dark" th:text="${d.preferredDate}"></span>
+                  <div class="small fw-bold mt-1" th:text="${d.preferredTime}"></div>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${d.paid} ? 'bg-success' : 'bg-secondary'" th:text="${d.paid} ? 'Đã thanh toán' : 'Chưa thanh toán'"></span>
+                </td>
+                <td class="text-end fw-bold text-danger" th:text="${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

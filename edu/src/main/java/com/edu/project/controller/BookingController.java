@@ -3,6 +3,7 @@ package com.edu.project.controller;
 import com.edu.project.dto.BookingFormDto;
 import com.edu.project.dto.CartItemDto;
 import com.edu.project.dto.UserInfoDto;
+import com.edu.project.entity.Booking;
 import com.edu.project.entity.Consultant;
 import com.edu.project.entity.ConsultationPackage;
 import com.edu.project.service.BookingService;
@@ -163,5 +164,42 @@ public class BookingController {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy lịch đặt này!");
         }
         return "redirect:/booking/list";
+    }
+
+    // 6. Xem chi tiết 1 lịch đặt — có chặn xem trộm đơn người khác (GET
+    // /booking/detail/{id})
+    @GetMapping("/detail/{id}")
+    public String viewBookingDetail(@PathVariable("id") Integer id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        Booking booking = bookingService.getBookingDetailForUser(id, user);
+        if (booking == null) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không tìm thấy lịch đặt #BK0" + id + " hoặc bạn không có quyền xem lịch này!");
+            return "redirect:/booking/list";
+        }
+
+        model.addAttribute("booking", booking);
+        model.addAttribute("totalAmount", bookingService.getTotalAmount(booking));
+        return "booking/detail";
+    }
+
+    // 7. Danh sách các gói tư vấn đã từng đặt của sinh viên (GET
+    // /booking/my-packages)
+    @GetMapping("/my-packages")
+    public String myBookedPackages(HttpSession session, Model model) {
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/auth/login";
+        }
+
+        model.addAttribute("bookedPackages", bookingService.getBookedPackagesByAccountId(user.getId()));
+        return "booking/my-packages";
     }
 }
