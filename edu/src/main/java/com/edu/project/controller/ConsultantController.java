@@ -1,7 +1,7 @@
 package com.edu.project.controller;
 
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.BookingDetail;
 import com.edu.project.service.BookingService;
 import jakarta.servlet.http.HttpSession;
@@ -22,7 +22,7 @@ public class ConsultantController {
 
     @GetMapping("/schedule")
     public String viewSchedule(HttpSession session, Model model) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }

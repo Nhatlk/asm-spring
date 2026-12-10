@@ -1,6 +1,6 @@
 package com.edu.project.service;
 
-import com.edu.project.dto.CartItem;
+import com.edu.project.dto.CartItemDto;
 import com.edu.project.entity.Account;
 import com.edu.project.entity.Booking;
 import com.edu.project.entity.BookingDetail;
@@ -31,7 +31,7 @@ public class BookingService {
     private BookingDetailRepo bookingDetailRepository;
 
     @Autowired
-    private AccountRepository accountRepository;
+    private AccountRepo accountRepository;
 
     @Autowired
     private ConsultationPackageRepo packageRepository;
@@ -89,7 +89,7 @@ public class BookingService {
 
     // Checkout từ Giỏ đặt lịch -> Lưu xuống Bookings & BookingDetails
     @Transactional
-    public Booking checkoutFromCart(Integer accountId, Collection<CartItem> cartItems, String note) {
+    public Booking checkoutFromCart(Integer accountId, Collection<CartItemDto> cartItems, String note) {
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản!"));
 
@@ -104,7 +104,7 @@ public class BookingService {
         // Chuyên viên mặc định nếu sinh viên chưa chọn cụ thể trong giỏ
         Consultant defaultConsultant = consultantRepository.findByActiveTrue().stream().findFirst().orElse(null);
 
-        for (CartItem item : cartItems) {
+        for (CartItemDto item : cartItems) {
             ConsultationPackage pkg = packageRepository.findById(item.getPackageId()).orElse(null);
             if (pkg == null)
                 continue;
@@ -113,18 +113,24 @@ public class BookingService {
                     ? consultantRepository.findById(item.getConsultantId()).orElse(defaultConsultant)
                     : defaultConsultant;
 
-            BookingDetail detail = BookingDetail.builder()
-                    .booking(booking)
-                    .consultationPackage(pkg)
-                    .consultant(con)
-                    .price(pkg.getPrice())
-                    .preferredDate(
-                            item.getPreferredDate() != null ? item.getPreferredDate() : LocalDate.now().plusDays(1))
-                    .preferredTime(item.getPreferredTime() != null ? item.getPreferredTime() : "09:00 - 10:00")
-                    .paid(false)
-                    .build();
-
-            details.add(detail);
+            int qty = Math.max(1, item.getQuantity());
+            for (int i = 0; i < qty; i++) {
+                BookingDetail detail = BookingDetail.builder()
+                        .booking(booking)
+                        .consultationPackage(pkg)
+                        .consultant(con)
+                        .price(pkg.getPrice())
+                        .preferredDate(
+                                item.getPreferredDate() != null ? item.getPreferredDate() : LocalDate.now().plusDays(1))
+                        .preferredTime(
+                                (item.getPreferredTime() != null && !item.getPreferredTime().isBlank())
+                                        ? item.getPreferredTime()
+                                        : "09:00 - 10:00")
+                        .paid(false)
+                        .build();
+                details.add(detail);
+            }
+            ;
         }
 
         booking.setBookingDetails(details);

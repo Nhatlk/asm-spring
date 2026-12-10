@@ -30,6 +30,10 @@
                 <label class="form-label small fw-bold">Tên gói <span class="text-danger">*</span></label>
                 <input type="text" th:field="*{name}" class="form-control form-control-sm" required />
               </div>
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Ảnh đại diện (URL / đường dẫn)</label>
+                <input type="text" th:field="*{image}" class="form-control form-control-sm" placeholder="/images/package-1.jpg hoặc https://..." />
+              </div>
 
               <div class="mb-2">
                 <label class="form-label small fw-bold">Loại tư vấn <span class="text-danger">*</span></label>

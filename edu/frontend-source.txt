@@ -1,0 +1,1281 @@
+﻿========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\account\Login.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{auth.login.title}">Đăng nhập</title>
+  </head>
+  <body>
+    <section>
+      <div class="row justify-content-center my-4">
+        <div class="col-md-5">
+          <div class="card shadow-sm border-0 p-4 bg-white">
+            <h3 class="fw-bold text-primary text-center mb-3" th:text="#{auth.login.title}">Đăng Nhập</h3>
+
+            <!-- Thông báo khi đăng ký thành công chuyển sang -->
+            <div th:if="${successMessage != null}" class="alert alert-success small py-2 text-center" th:text="${successMessage}"></div>
+
+            <!-- Thông báo lỗi sai mật khẩu hoặc tài khoản bị khóa -->
+            <div th:if="${error != null}" class="alert alert-danger small py-2 text-center" th:text="${error}"></div>
+
+            <div th:if="${param.message != null}" class="alert alert-warning small py-2 text-center" th:text="${param.message}"></div>
+
+            <form th:action="@{/auth/login}" method="post">
+              <label class="form-label fw-bold">Email (hoặc Tên đăng nhập)</label>
+              <input type="text" name="username" th:value="${savedUsername}" class="form-control" placeholder="Nhập email (VD: student@fpt.edu.vn)" required />
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Mật khẩu</label>
+                <input type="password" name="password" th:value="${savedPassword}" class="form-control" placeholder="Nhập mật khẩu (Mặc định: 123456)" required />
+              </div>
+              <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="rememberMe" name="remember" value="true" th:checked="${savedUsername != null and !#strings.isEmpty(savedUsername)}" />
+                <label class="form-check-label small text-muted" for="rememberMe">Ghi nhớ đăng nhập (10 ngày)</label>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mt-2" th:text="#{menu.login}">Đăng nhập</button>
+            </form>
+
+            <div class="text-center mt-3 small">Chưa có tài khoản? <a th:href="@{/account/sign-up}" class="fw-bold text-decoration-none" th:text="#{menu.register}">Đăng ký ngay</a></div>
+
+            <!-- Gợi ý tài khoản test nhanh cho Giảng viên chấm bài -->
+            <div class="mt-4 p-2 bg-light rounded border small text-muted">
+              <strong>data testing:</strong>
+              <strong>admin@fpt.edu.vn - nhatnm@fpt.edu.vn - dungpm@fpt.edu.vn (Mật khẩu: 123456):</strong><br />
+              • Sinh viên: <code>student</code> | Admin: <code>admin</code> | Bị khóa: <code>locked</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\account\sign-up.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{auth.register.title}">Đăng ký tài khoản</title>
+  </head>
+  <body>
+    <section>
+      <div class="row justify-content-center my-3">
+        <div class="col-md-6">
+          <div class="card shadow-sm border-0 p-4 bg-white">
+            <h3 class="fw-bold text-primary text-center mb-3" th:text="#{auth.register.title}">Đăng Ký Tài Khoản</h3>
+
+            <form th:action="@{/account/sign-up}" th:object="${account}" method="post" novalidate>
+              <div class="mb-3">
+                <label class="form-label fw-bold">Tên đăng nhập (Username) <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{username}" class="form-control" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''" placeholder="VD: sinhvien01" />
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{fullname}" class="form-control" th:classappend="${#fields.hasErrors('fullname')} ? 'is-invalid' : ''" placeholder="VD: Nguyễn Văn A" />
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullname')}" th:errors="*{fullname}"></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Địa chỉ Email <span class="text-danger">*</span></label>
+                <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" placeholder="VD: sinhvien@fpt.edu.vn" />
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Mật khẩu <span class="text-danger">*</span></label>
+                  <input type="password" th:field="*{password}" class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''" placeholder="Tối thiểu 6 ký tự" />
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                  <input type="password" name="confirmPassword" class="form-control" th:classappend="${confirmError != null} ? 'is-invalid' : ''" placeholder="Nhập lại mật khẩu" />
+                  <div class="invalid-feedback d-block" th:if="${confirmError != null}" th:text="${confirmError}"></div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-success w-100 fw-bold py-2 mt-2" th:text="#{menu.register}">Đăng ký</button>
+            </form>
+
+            <div class="text-center mt-3 small">Đã có tài khoản? <a th:href="@{/auth/login}" class="fw-bold text-decoration-none" th:text="#{menu.login}">Đăng nhập ngay</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\admin\booking.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Quản lý Lịch đặt</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Quản Trị: Duyệt Lịch Đặt</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-outline-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-outline-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-outline-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+
+      <!-- Bộ lọc theo trạng thái -->
+      <div class="mb-3 d-flex gap-2">
+        <a th:href="@{/admin/booking}" class="btn btn-sm" th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'btn-dark' : 'btn-outline-dark'">Tất cả</a>
+        <a th:href="@{/admin/booking(status='NEW')}" class="btn btn-sm" th:classappend="${selectedStatus == 'NEW'} ? 'btn-warning' : 'btn-outline-warning'">NEW</a>
+        <a th:href="@{/admin/booking(status='CONFIRMED')}" class="btn btn-sm" th:classappend="${selectedStatus == 'CONFIRMED'} ? 'btn-success' : 'btn-outline-success'">CONFIRMED</a>
+        <a th:href="@{/admin/booking(status='DONE')}" class="btn btn-sm" th:classappend="${selectedStatus == 'DONE'} ? 'btn-primary' : 'btn-outline-primary'">DONE</a>
+        <a th:href="@{/admin/booking(status='CANCELLED')}" class="btn btn-sm" th:classappend="${selectedStatus == 'CANCELLED'} ? 'btn-danger' : 'btn-outline-danger'">CANCELLED</a>
+      </div>
+
+      <div class="card shadow-sm border-0 bg-white">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Mã</th>
+                <th>Sinh viên</th>
+                <th>Chi tiết gói & Chuyên viên</th>
+                <th>Ngày đặt</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Cập nhật trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${bookings}">
+                <td class="fw-bold" th:text="|#BK0${b.id}|"></td>
+                <td>
+                  <div class="fw-bold" th:text="${b.account.fullname}"></div>
+                  <small class="text-muted" th:text="${b.account.email}"></small>
+                </td>
+                <td>
+                  <div th:each="d : ${b.bookingDetails}" class="small mb-1">
+                    <strong class="text-primary" th:text="${d.consultationPackage.name}"></strong>
+                    – <span th:text="${d.consultant.consultantName}"></span> (<span th:text="${d.preferredDate}"></span> | <span th:text="${d.preferredTime}"></span>)
+                  </div>
+                </td>
+                <td class="small" th:text="${b.bookingDate}"></td>
+                <td>
+                  <span class="badge" th:classappend="${b.status == 'DONE'} ? 'bg-primary' : (${b.status == 'CONFIRMED'} ? 'bg-success' : (${b.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark'))" th:text="${b.status}"></span>
+                </td>
+                <td class="text-end">
+                  <form th:action="@{/admin/booking/status}" method="post" class="d-inline-flex gap-1">
+                    <input type="hidden" name="bookingId" th:value="${b.id}" />
+                    <select name="status" class="form-select form-select-sm" style="width: 130px">
+                      <option value="NEW" th:selected="${b.status == 'NEW'}">NEW</option>
+                      <option value="CONFIRMED" th:selected="${b.status == 'CONFIRMED'}">CONFIRMED</option>
+                      <option value="DONE" th:selected="${b.status == 'DONE'}">DONE</option>
+                      <option value="CANCELLED" th:selected="${b.status == 'CANCELLED'}">CANCELLED</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\admin\category.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Quản lý Loại tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <!-- Thanh chuyển nhanh các mục Admin -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Quản Trị: Loại Tư Vấn</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-outline-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-outline-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-outline-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+      <div class="row g-4">
+        <!-- Form thêm / sửa -->
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 p-3 bg-white">
+            <h6 class="fw-bold mb-3" th:text="${categoryForm.id != null} ? 'Cập nhật loại tư vấn' : 'Thêm loại tư vấn mới'"></h6>
+            <form th:action="@{/admin/category/save}" th:object="${categoryForm}" method="post">
+              <input type="hidden" th:field="*{id}" />
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Tên loại tư vấn <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{name}" class="form-control" placeholder="VD: Định hướng nghề nghiệp IT" required />
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">Lưu lại</button>
+                <a th:href="@{/admin/category}" class="btn btn-outline-secondary btn-sm">Làm mới</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bảng danh sách -->
+        <div class="col-md-8">
+          <div class="card shadow-sm border-0 bg-white">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th style="width: 80px">Mã</th>
+                  <th>Tên loại tư vấn</th>
+                  <th class="text-end" style="width: 160px">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="c : ${categories}">
+                  <td class="fw-bold" th:text="${c.id}"></td>
+                  <td th:text="${c.name}"></td>
+                  <td class="text-end">
+                    <a th:href="@{/admin/category(editId=${c.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                    <a th:href="@{|/admin/category/delete/${c.id}|}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc muốn xóa loại tư vấn này?');">Xóa</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\admin\package.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Quản lý Gói tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Quản Trị: Gói Tư Vấn</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-outline-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-outline-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-outline-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+      <div class="row g-4">
+        <!-- Form thêm / sửa gói -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0 p-3 bg-white">
+            <h6 class="fw-bold mb-3" th:text="${packageForm.id != null} ? 'Cập nhật gói tư vấn' : 'Thêm gói tư vấn mới'"></h6>
+            <form th:action="@{/admin/package/save}" th:object="${packageForm}" method="post">
+              <input type="hidden" th:field="*{id}" />
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Tên gói <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{name}" class="form-control form-control-sm" required />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Loại tư vấn <span class="text-danger">*</span></label>
+                <select name="categoryId" class="form-select form-select-sm" required>
+                  <option value="">-- Chọn loại --</option>
+                  <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${packageForm.category != null and packageForm.category.id == c.id}"></option>
+                </select>
+              </div>
+
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label small fw-bold">Giá (VNĐ) <span class="text-danger">*</span></label>
+                  <input type="number" th:field="*{price}" class="form-control form-control-sm" min="0" required />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold">Thời lượng (phút) <span class="text-danger">*</span></label>
+                  <input type="number" th:field="*{duration}" class="form-control form-control-sm" min="15" required />
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Mô tả</label>
+                <textarea th:field="*{description}" rows="3" class="form-control form-control-sm"></textarea>
+              </div>
+
+              <div class="form-check mb-3">
+                <input type="checkbox" th:field="*{active}" class="form-check-input" id="pkgActive" />
+                <label class="form-check-label small" for="pkgActive">Đang mở đăng ký (Active)</label>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">Lưu gói</button>
+                <a th:href="@{/admin/package}" class="btn btn-outline-secondary btn-sm">Làm mới</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bảng danh sách gói -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 bg-white">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                  <tr>
+                    <th>ID</th>
+                    <th>Tên gói & Loại</th>
+                    <th>Giá / Phút</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="p : ${packages}">
+                    <td class="fw-bold" th:text="${p.id}"></td>
+                    <td>
+                      <div class="fw-semibold" th:text="${p.name}"></div>
+                      <span class="badge bg-info text-dark" th:text="${p.category.name}"></span>
+                    </td>
+                    <td>
+                      <div class="text-danger fw-bold small" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></div>
+                      <small class="text-muted" th:text="${p.duration + ' phút'}"></small>
+                    </td>
+                    <td>
+                      <a th:href="@{|/admin/package/toggle/${p.id}|}" class="badge text-decoration-none" th:classappend="${p.active} ? 'bg-success' : 'bg-secondary'" th:text="${p.active} ? 'Đang mở' : 'Tạm ngưng'" title="Bấm để đổi trạng thái"></a>
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <a th:href="@{/admin/package(editId=${p.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                      <a th:href="@{|/admin/package/delete/${p.id}|}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa gói tư vấn này?');">Xóa</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\admin\report.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Admin - Báo cáo thống kê</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Báo Cáo Thống Kê Doanh Thu</h3>
+        <div class="btn-group btn-group-sm">
+          <a th:href="@{/admin/category}" class="btn btn-outline-primary">Loại tư vấn</a>
+          <a th:href="@{/admin/package}" class="btn btn-outline-primary">Gói tư vấn</a>
+          <a th:href="@{/admin/booking}" class="btn btn-outline-primary">Lịch đặt</a>
+          <a th:href="@{/admin/report}" class="btn btn-primary">Báo cáo</a>
+        </div>
+      </div>
+
+      <!-- Thẻ tổng quan -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-3 border-start border-primary border-4">
+            <span class="text-muted small">Tổng số buổi tư vấn (không tính lịch đã hủy)</span>
+            <h2 class="fw-bold text-primary mb-0" th:text="${totalSessions}">0</h2>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-3 border-start border-success border-4">
+            <span class="text-muted small">Tổng doanh thu ước tính</span>
+            <h2 class="fw-bold text-success mb-0" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}">0 VNĐ</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Bảng 1: Thống kê theo Gói tư vấn -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm bg-white">
+            <div class="card-header bg-dark text-white fw-bold">Thống kê theo Gói tư vấn</div>
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Tên gói</th>
+                  <th class="text-center">Số lượt</th>
+                  <th class="text-end">Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${reportByPackage}">
+                  <td class="fw-semibold" th:text="${item.groupName}"></td>
+                  <td class="text-center"><span class="badge bg-info text-dark" th:text="${item.totalBookings}"></span></td>
+                  <td class="text-end fw-bold text-danger" th:text="${#numbers.formatDecimal(item.totalRevenue, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reportByPackage)}">
+                  <td colspan="3" class="text-center text-muted py-3">Chưa có dữ liệu thống kê.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bảng 2: Thống kê theo Chuyên viên -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm bg-white">
+            <div class="card-header bg-dark text-white fw-bold">Thống kê theo Chuyên viên</div>
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Chuyên viên</th>
+                  <th class="text-center">Số buổi</th>
+                  <th class="text-end">Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${reportByConsultant}">
+                  <td class="fw-semibold" th:text="${item.groupName}"></td>
+                  <td class="text-center"><span class="badge bg-primary" th:text="${item.totalBookings}"></span></td>
+                  <td class="text-end fw-bold text-success" th:text="${#numbers.formatDecimal(item.totalRevenue, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reportByConsultant)}">
+                  <td colspan="3" class="text-center text-muted py-3">Chưa có dữ liệu thống kê.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\booking\form.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{booking.form.title}">Đặt lịch tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 p-4 bg-white">
+            <h3 class="fw-bold text-primary mb-2" th:text="#{booking.form.title}">Form Đặt Lịch Tư Vấn</h3>
+            <p class="text-muted small mb-4">Vui lòng điền đầy đủ các thông tin có dấu (<span class="text-danger">*</span>) để xác nhận lịch hẹn với chuyên viên.</p>
+
+            <!-- FORM ĐẶT LỊCH: Dùng th:object, th:field và enctype="multipart/form-data" -->
+            <form th:action="@{/booking/save}" th:object="${bookingForm}" method="post" enctype="multipart/form-data" novalidate>
+              <!-- Thông báo lỗi tổng quát ở đầu form (Yêu cầu bắt buộc của MVC-06) -->
+              <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger shadow-sm">
+                <strong th:text="#{booking.error.global}">Vui lòng kiểm tra lại thông tin!</strong>
+                <div class="small mt-1">Các thông tin bạn đã nhập vẫn được giữ nguyên bên dưới.</div>
+              </div>
+
+              <div class="row g-3">
+                <!-- 1. Họ tên người đặt -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Họ và tên sinh viên <span class="text-danger">*</span></label>
+                  <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''" placeholder="VD: Nguyễn Văn A" />
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+
+                <!-- 2. Số điện thoại -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                  <input type="text" th:field="*{phone}" class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''" placeholder="VD: 0901234567" />
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+
+                <!-- 3. Email liên hệ -->
+                <div class="col-md-12">
+                  <label class="form-label fw-bold">Email liên hệ <span class="text-danger">*</span></label>
+                  <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" placeholder="VD: sinhvien@fpt.edu.vn" />
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <!-- 4. Chọn Gói tư vấn -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Gói tư vấn <span class="text-danger">*</span></label>
+                  <select th:field="*{consultationPackageId}" class="form-select" th:classappend="${#fields.hasErrors('consultationPackageId')} ? 'is-invalid' : ''">
+                    <option value="">-- Chọn gói tư vấn --</option>
+                    <option th:each="p : ${packages}" th:value="${p.id}" th:text="|${p.name} (${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} đ)|"></option>
+                  </select>
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('consultationPackageId')}" th:errors="*{consultationPackageId}"></div>
+                </div>
+
+                <!-- 5. Chọn Chuyên viên -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Chuyên viên tư vấn <span class="text-danger">*</span></label>
+                  <select th:field="*{consultantId}" class="form-select" th:classappend="${#fields.hasErrors('consultantId')} ? 'is-invalid' : ''">
+                    <option value="">-- Chọn chuyên viên --</option>
+                    <option th:each="c : ${consultants}" th:value="${c.id}" th:text="|${c.consultantName} - ${c.specialty}|"></option>
+                  </select>
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('consultantId')}" th:errors="*{consultantId}"></div>
+                </div>
+
+                <!-- 6. Ngày mong muốn -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Ngày tư vấn mong muốn <span class="text-danger">*</span></label>
+                  <input type="date" th:field="*{preferredDate}" class="form-control" th:classappend="${#fields.hasErrors('preferredDate')} ? 'is-invalid' : ''" />
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('preferredDate')}" th:errors="*{preferredDate}"></div>
+                </div>
+
+                <!-- 7. Khung giờ -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Khung giờ <span class="text-danger">*</span></label>
+                  <select th:field="*{preferredTime}" class="form-select" th:classappend="${#fields.hasErrors('preferredTime')} ? 'is-invalid' : ''">
+                    <option value="">-- Chọn khung giờ --</option>
+                    <option th:each="slot : ${timeSlots}" th:value="${slot}" th:text="${slot}"></option>
+                  </select>
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('preferredTime')}" th:errors="*{preferredTime}"></div>
+                </div>
+
+                <!-- 8. Upload tài liệu/minh chứng (MultipartFile) -->
+                <div class="col-md-12">
+                  <label class="form-label fw-bold">Tài liệu đính kèm / CV (Nếu có)</label>
+                  <input type="file" th:field="*{attachment}" class="form-control" />
+                  <small class="text-muted">Hỗ trợ đính kèm CV, bảng điểm hoặc câu hỏi chuẩn bị trước (.pdf, .docx, .png, .jpg).</small>
+                </div>
+
+                <!-- 9. Ghi chú -->
+                <div class="col-md-12">
+                  <label class="form-label fw-bold">Ghi chú / Câu hỏi gửi trước cho chuyên viên</label>
+                  <textarea th:field="*{note}" rows="3" class="form-control" th:classappend="${#fields.hasErrors('note')} ? 'is-invalid' : ''" placeholder="Nhập nội dung bạn muốn chuyên viên tập trung giải đáp (tối đa 255 ký tự)..."></textarea>
+                  <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a th:href="@{/consultation/list}" class="btn btn-outline-secondary">Hủy / Quay lại</a>
+                <button type="submit" class="btn btn-primary px-4 fw-bold" th:text="#{booking.btn.submit}">Xác nhận đặt lịch</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\booking\list.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{booking.list.title}">Lịch đã đặt</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0" th:text="#{booking.list.title}">Danh Sách Lịch Tư Vấn Đã Đặt</h3>
+        <a th:href="@{/booking/form}" class="btn btn-primary">+ Đặt lịch mới</a>
+      </div>
+
+      <!-- Thông báo thành công sau khi redirect từ Form -->
+      <div th:if="${successMessage != null}" class="alert alert-success shadow-sm">
+        <strong th:text="${successMessage}"></strong>
+      </div>
+
+      <div th:if="${#lists.isEmpty(bookings)}" class="alert alert-info text-center p-4" th:text="#{booking.empty}">Chưa có lịch đặt nào.</div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger shadow-sm" th:text="${errorMessage}"></div>
+      <div class="card shadow-sm border-0" th:unless="${#lists.isEmpty(bookings)}">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Mã</th>
+                <th>Sinh viên</th>
+                <th>Gói tư vấn</th>
+                <th>Chuyên viên</th>
+                <th>Ngày & Khung giờ</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${bookings}">
+                <!-- 1. Mã booking -->
+                <td class="fw-bold" th:text="|#BK0${b.id}|"></td>
+
+                <!-- 2. Sinh viên (lấy từ b.account) -->
+                <td>
+                  <div class="fw-bold" th:text="${b.account.fullname}"></div>
+                  <small class="text-muted" th:text="${b.account.email}"></small>
+                </td>
+
+                <!-- 3. Gói tư vấn (lặp qua b.bookingDetails) -->
+                <td>
+                  <div th:each="d : ${b.bookingDetails}" class="mb-2">
+                    <span class="fw-bold text-primary" th:text="${d.consultationPackage.name}"></span>
+                    <div class="small text-danger fw-bold" th:text="${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                  </div>
+                </td>
+
+                <!-- 4. Chuyên viên (lặp qua b.bookingDetails) -->
+                <td>
+                  <div th:each="d : ${b.bookingDetails}" class="mb-2" th:text="${d.consultant.consultantName}"></div>
+                </td>
+
+                <!-- 5. Ngày & Khung giờ (lặp qua b.bookingDetails) -->
+                <td>
+                  <div th:each="d : ${b.bookingDetails}" class="mb-2">
+                    <span class="badge bg-info text-dark" th:text="${d.preferredDate}"></span>
+                    <div class="small fw-bold mt-1" th:text="${d.preferredTime}"></div>
+                  </div>
+                </td>
+
+                <!-- 6. Trạng thái -->
+                <td>
+                  <span class="badge" th:classappend="${b.status == 'CONFIRMED'} ? 'bg-success' : (${b.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark')" th:text="${b.status}"></span>
+                </td>
+
+                <!-- 7. Thao tác (thay cho cột Đính kèm cũ không có trong DB) -->
+                <td>
+                  <a th:if="${b.status == 'NEW'}" th:href="@{|/booking/cancel/${b.id}|}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc muốn hủy lịch này?');">Hủy lịch</a>
+                  <span th:unless="${b.status == 'NEW'}" class="text-muted small">—</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\cart\view.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Giỏ Đặt Lịch Tư Vấn</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">🛒 Giỏ Đặt Lịch Của Bạn</h3>
+        <a th:href="@{/consultation/list}" class="btn btn-outline-primary btn-sm">+ Chọn thêm gói tư vấn</a>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage != null}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+      <!-- Khi giỏ trống -->
+      <div th:if="${#lists.isEmpty(cartItems)}" class="card border-0 shadow-sm p-5 text-center bg-white">
+        <p class="text-muted fs-5 mb-3">Giỏ đặt lịch của bạn đang trống.</p>
+        <div>
+          <a th:href="@{/consultation/list}" class="btn btn-primary">Khám phá các gói tư vấn ngay</a>
+        </div>
+      </div>
+
+      <!-- Khi giỏ có dữ liệu -->
+      <div th:unless="${#lists.isEmpty(cartItems)}" class="card border-0 shadow-sm bg-white p-4">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Gói tư vấn</th>
+                <th>Thời lượng</th>
+                <th>Đơn giá</th>
+                <th style="width: 140px">Số buổi</th>
+                <th>Thành tiền</th>
+                <th class="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${cartItems}">
+                <td class="fw-semibold" th:text="${item.packageName}"></td>
+                <td><span class="badge bg-info text-dark" th:text="${item.durationMinutes + ' phút'}"></span></td>
+                <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                <td>
+                  <form th:action="@{/cart/update}" method="post" class="d-flex">
+                    <input type="hidden" name="packageId" th:value="${item.packageId}" />
+                    <input type="number" name="quantity" th:value="${item.quantity}" min="1" max="10" class="form-control form-control-sm text-center" onchange="this.form.submit()" />
+                  </form>
+                </td>
+                <td class="fw-bold text-primary" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT') + ' đ'}"></td>
+                <td class="text-end">
+                  <a th:href="@{|/cart/remove/${item.packageId}|}" class="btn btn-sm btn-outline-danger">Xóa</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
+          <a th:href="@{/cart/clear}" class="btn btn-outline-secondary btn-sm">Xóa toàn bộ giỏ</a>
+          <div class="text-end">
+            <div class="mb-2">Tổng số buổi: <strong th:text="${totalCount}"></strong> | Tổng thanh toán: <strong class="fs-5 text-danger" th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}"></strong></div>
+            <form th:action="@{/booking/checkout}" method="post" class="d-flex justify-content-end gap-2 mt-2">
+              <input type="text" name="note" class="form-control form-control-sm w-50" placeholder="Ghi chú chung cho lịch đặt (tùy chọn)..." />
+              <button type="submit" class="btn btn-success fw-bold px-4">Xác nhận đặt lịch →</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\consultant\schedule.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title>Lịch Làm Việc Chuyên Viên</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h3 class="fw-bold text-primary mb-0">Lịch Tư Vấn Được Phân Công</h3>
+          <small class="text-muted">Quản lý các buổi hẹn 1-1 với sinh viên</small>
+        </div>
+        <span class="badge bg-primary fs-6" th:text="|Tổng: ${#lists.size(schedules)} buổi|">Tổng: 0 buổi</span>
+      </div>
+
+      <div th:if="${successMessage != null}" class="alert alert-success py-2 shadow-sm" th:text="${successMessage}"></div>
+
+      <div th:if="${#lists.isEmpty(schedules)}" class="alert alert-info text-center p-4 shadow-sm">Hiện tại bạn chưa có lịch hẹn nào được phân công.</div>
+
+      <div class="card shadow-sm border-0 bg-white" th:unless="${#lists.isEmpty(schedules)}">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Mã</th>
+                <th>Sinh viên</th>
+                <th>Gói tư vấn</th>
+                <th>Chuyên viên</th>
+                <th>Ngày & Giờ hẹn</th>
+                <th>Thanh toán</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${schedules}">
+                <td class="fw-bold" th:text="|#BK0${d.booking.id}|"></td>
+                <td>
+                  <div class="fw-bold" th:text="${d.booking.account.fullname}"></div>
+                  <small class="text-muted" th:text="${d.booking.account.email}"></small>
+                  <div class="small text-secondary fst-italic mt-1" th:if="${d.booking.note != null and !#strings.isEmpty(d.booking.note)}" th:text="|Ghi chú: ${d.booking.note}|"></div>
+                </td>
+                <td>
+                  <div class="fw-semibold text-primary" th:text="${d.consultationPackage.name}"></div>
+                  <small class="text-danger fw-bold" th:text="${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></small>
+                </td>
+                <td class="small" th:text="${d.consultant.consultantName}"></td>
+                <td>
+                  <span class="badge bg-info text-dark" th:text="${d.preferredDate}"></span>
+                  <div class="small fw-bold mt-1" th:text="${d.preferredTime}"></div>
+                </td>
+                <td>
+                  <form th:action="@{|/consultant/detail/toggle-paid/${d.id}|}" method="post">
+                    <button type="submit" class="btn btn-sm" th:classappend="${d.paid} ? 'btn-success' : 'btn-outline-secondary'" th:text="${d.paid} ? 'Đã thanh toán' : 'Chưa thanh toán'"></button>
+                  </form>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${d.booking.status == 'DONE'} ? 'bg-primary' : (${d.booking.status == 'CONFIRMED'} ? 'bg-success' : (${d.booking.status == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark'))" th:text="${d.booking.status}"></span>
+                </td>
+                <td class="text-end">
+                  <form th:action="@{/consultant/booking/status}" method="post" class="d-inline-flex gap-1">
+                    <input type="hidden" name="bookingId" th:value="${d.booking.id}" />
+                    <button th:if="${d.booking.status == 'NEW'}" type="submit" name="status" value="CONFIRMED" class="btn btn-sm btn-success">Xác nhận</button>
+                    <button th:if="${d.booking.status == 'CONFIRMED'}" type="submit" name="status" value="DONE" class="btn btn-sm btn-primary">Hoàn thành</button>
+                    <button th:if="${d.booking.status == 'NEW'}" type="submit" name="status" value="CANCELLED" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xác nhận hủy lịch hẹn này?');">Hủy</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\consultation\detail.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="${pkg.name}">Chi tiết gói tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/home/index}" th:text="#{menu.home}">Trang chủ</a></li>
+          <li class="breadcrumb-item"><a th:href="@{/consultation/list}" th:text="#{menu.packages}">Gói tư vấn</a></li>
+          <li class="breadcrumb-item active" th:text="${pkg.name}">Chi tiết</li>
+        </ol>
+      </nav>
+
+      <!-- THÔNG TIN CHI TIẾT GÓI TƯ VẤN -->
+      <div class="card shadow-sm border-0 p-4 mb-4 bg-white" th:object="${pkg}">
+        <div class="row">
+          <div class="col-md-8">
+            <div class="mb-2">
+              <span class="badge bg-info text-dark me-2" th:text="*{category.name}">Loại</span>
+              <span class="badge" th:classappend="*{active} ? 'bg-success' : 'bg-secondary'" th:text="*{active} ? 'Đang mở đăng ký' : 'Tạm ngưng'"></span>
+            </div>
+            <h3 class="fw-bold text-primary mb-3" th:text="*{name}">Tên gói tư vấn</h3>
+            <p class="lead fs-6 text-secondary" th:text="*{description}">Mô tả chi tiết</p>
+          </div>
+
+          <div class="col-md-4 border-start d-flex flex-column justify-content-center align-items-center text-center p-3">
+            <p class="text-muted mb-1">Chi phí trọn gói</p>
+            <h2 class="fw-bold text-danger mb-2"><span th:text="*{#numbers.formatDecimal(price, 0, 'COMMA', 0, 'POINT')}"></span> đ</h2>
+            <p class="badge bg-warning text-dark mb-3">Thời lượng: <span th:text="*{duration}"></span> phút (1-1 Online/Offline)</p>
+
+            <a th:if="*{active}" th:href="@{/booking/form(packageId=*{id})}" class="btn btn-primary btn-lg w-100 mb-2" th:text="#{btn.book}">Đặt lịch ngay</a>
+            <a th:if="*{active}" th:href="@{|/cart/add/*{id}|}" class="btn btn-outline-success w-100 mb-2">+ Thêm vào giỏ đặt lịch</a>
+            <button th:unless="*{active}" class="btn btn-secondary btn-lg w-100 mb-2" disabled>Tạm ngưng nhận lịch</button>
+            <a th:href="@{/consultation/list}" class="btn btn-outline-secondary btn-sm w-100"> Quay lại danh sách </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH GÓI TƯ VẤN CÙNG LOẠI -->
+      <h5 class="fw-bold mb-3 border-bottom pb-2" th:text="#{pkg.related}">Các Gói Tư Vấn Cùng Loại</h5>
+      <div th:if="${#lists.isEmpty(relatedPackages)}" class="text-muted small">Không có gói tư vấn nào khác trong cùng danh mục này.</div>
+      <div class="row g-3" th:unless="${#lists.isEmpty(relatedPackages)}">
+        <div class="col-md-6" th:each="rel : ${relatedPackages}">
+          <div class="card shadow-sm border-0 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="fw-bold mb-1" th:text="${rel.name}"></h6>
+                <span class="text-danger fw-bold small" th:text="${#numbers.formatDecimal(rel.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+              </div>
+              <a th:href="@{|/consultation/detail/${rel.id}|}" class="btn btn-sm btn-outline-primary" th:text="#{btn.detail}">Xem</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\consultation\list.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{pkg.list.title}">Danh sách gói tư vấn</title>
+  </head>
+  <body>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0" th:text="#{pkg.list.title}">Danh Sách Gói Tư Vấn</h3>
+        <span class="text-muted small" th:if="${pageData.totalElements > 0}"> Trang <strong th:text="${pageData.number + 1}">1</strong> / <strong th:text="${pageData.totalPages}">1</strong> (Tổng <strong th:text="${pageData.totalElements}">0</strong> gói) </span>
+      </div>
+
+      <!-- KHU VỰC TÌM KIẾM, LỌC GIÁ & SẮP XẾP HỢP NHẤT -->
+      <div class="card shadow-sm border-0 p-3 mb-4 bg-white">
+        <form th:action="@{/consultation/list}" method="get" class="row g-2 align-items-end">
+          <!-- Giữ lại danh mục đang chọn khi bấm tìm kiếm / sắp xếp -->
+          <input type="hidden" name="categoryId" th:if="${selectedCategoryId != null}" th:value="${selectedCategoryId}" />
+
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-muted mb-1">Từ khóa</label>
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" th:placeholder="#{pkg.search.keyword}" />
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted mb-1">Giá từ (đ)</label>
+            <input type="number" name="min" th:value="${min}" class="form-control form-control-sm" placeholder="Min" />
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted mb-1">Đến (đ)</label>
+            <input type="number" name="max" th:value="${max}" class="form-control form-control-sm" placeholder="Max" />
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted mb-1">Sắp xếp</label>
+            <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="id_asc" th:selected="${sort == 'id_asc'}">Mặc định</option>
+              <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá: Thấp → Cao</option>
+              <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá: Cao → Thấp</option>
+              <option value="duration_asc" th:selected="${sort == 'duration_asc'}">Thời lượng tăng dần</option>
+            </select>
+          </div>
+
+          <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-sm btn-primary w-100" th:text="#{pkg.search.btn}">Tìm</button>
+            <a th:href="@{/consultation/list}" class="btn btn-sm btn-outline-secondary" title="Xóa bộ lọc">↺</a>
+          </div>
+        </form>
+
+        <!-- Thanh lọc nhanh theo Loại tư vấn -->
+        <div class="mt-3 pt-2 border-top d-flex flex-wrap gap-2 align-items-center">
+          <span class="small fw-bold text-muted me-1">Loại tư vấn:</span>
+          <a th:href="@{/consultation/list(keyword=${keyword}, min=${min}, max=${max}, sort=${sort})}" class="btn btn-sm" th:classappend="${selectedCategoryId == null} ? 'btn-dark' : 'btn-outline-dark'" th:text="#{pkg.filter.all}">Tất cả</a>
+          <a th:each="cat : ${categories}" th:href="@{/consultation/list(categoryId=${cat.id}, keyword=${keyword}, min=${min}, max=${max}, sort=${sort})}" th:text="${cat.name}" class="btn btn-sm" th:classappend="${selectedCategoryId == cat.id} ? 'btn-primary' : 'btn-outline-primary'"></a>
+        </div>
+      </div>
+
+      <!-- THÔNG BÁO KHI KHÔNG TÌM THẤY DỮ LIỆU -->
+      <div th:if="${#lists.isEmpty(packages)}" class="alert alert-warning text-center p-4 shadow-sm">
+        <h5 class="mb-1" th:text="#{pkg.empty}">Không tìm thấy dữ liệu!</h5>
+        <a th:href="@{/consultation/list}" class="btn btn-sm btn-outline-dark mt-2">Quay lại danh sách</a>
+      </div>
+
+      <!-- DANH SÁCH GÓI TƯ VẤN -->
+      <div class="row g-4" th:unless="${#lists.isEmpty(packages)}">
+        <div class="col-md-6" th:each="pkg, stat : ${packages}">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <a th:href="@{/consultation/list(categoryId=${pkg.category.id})}" class="badge bg-info text-dark text-decoration-none" th:text="${pkg.category.name}">Loại</a>
+
+                  <span class="badge" th:classappend="${pkg.active} ? 'bg-success' : 'bg-secondary'" th:text="${pkg.active} ? 'Đang nhận lịch' : 'Tạm ngưng'"></span>
+                </div>
+
+                <h5 class="card-title fw-bold">
+                  <span class="text-muted small" th:text="|#${pageData.number * pageData.size + stat.count}.|"></span>
+                  <span th:text="${pkg.name}">Tên gói</span>
+                </h5>
+                <p class="text-muted small mb-2" th:text="${pkg.description}">Mô tả</p>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+                <div>
+                  <span class="fs-5 fw-bold text-danger" th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                  <span class="text-muted small">/ <span th:text="${pkg.duration}"></span> phút</span>
+                </div>
+                <div class="d-flex gap-1">
+                  <a th:href="@{|/consultation/detail/${pkg.id}|}" class="btn btn-sm btn-outline-primary" th:text="#{btn.detail}">Chi tiết</a>
+                  <a th:if="${pkg.active}" th:href="@{|/cart/add/${pkg.id}|}" class="btn btn-sm btn-outline-success">+ Giỏ</a>
+                  <a th:if="${pkg.active}" th:href="@{/booking/form(packageId=${pkg.id})}" class="btn btn-sm btn-primary" th:text="#{btn.book}">Đặt lịch</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THANH ĐIỀU HƯỚNG PHÂN TRANG -->
+      <nav th:if="${pageData.totalPages > 1}" class="mt-4 d-flex justify-content-center" aria-label="Pagination">
+        <ul class="pagination shadow-sm mb-0">
+          <!-- Trang đầu -->
+          <li class="page-item" th:classappend="${pageData.first} ? 'disabled'">
+            <a class="page-link" th:href="@{/consultation/list(page=0, keyword=${keyword}, categoryId=${selectedCategoryId}, min=${min}, max=${max}, sort=${sort})}">« Đầu</a>
+          </li>
+
+          <!-- Trang trước -->
+          <li class="page-item" th:classappend="${pageData.first} ? 'disabled'">
+            <a class="page-link" th:href="@{/consultation/list(page=${pageData.number - 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, min=${min}, max=${max}, sort=${sort})}">‹ Trước</a>
+          </li>
+
+          <!-- Số trang (1, 2, 3...) -->
+          <li class="page-item" th:each="i : ${#numbers.sequence(0, pageData.totalPages - 1)}" th:classappend="${i == pageData.number} ? 'active'">
+            <a class="page-link" th:text="${i + 1}" th:href="@{/consultation/list(page=${i}, keyword=${keyword}, categoryId=${selectedCategoryId}, min=${min}, max=${max}, sort=${sort})}">1</a>
+          </li>
+
+          <!-- Trang sau -->
+          <li class="page-item" th:classappend="${pageData.last} ? 'disabled'">
+            <a class="page-link" th:href="@{/consultation/list(page=${pageData.number + 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, min=${min}, max=${max}, sort=${sort})}">Sau ›</a>
+          </li>
+
+          <!-- Trang cuối -->
+          <li class="page-item" th:classappend="${pageData.last} ? 'disabled'">
+            <a class="page-link" th:href="@{/consultation/list(page=${pageData.totalPages - 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, min=${min}, max=${max}, sort=${sort})}">Cuối »</a>
+          </li>
+        </ul>
+      </nav>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\home\about.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{menu.about}">Giới thiệu</title>
+  </head>
+  <body>
+    <section>
+      <div class="card shadow-sm border-0 p-4">
+        <h3 class="fw-bold text-primary mb-3" th:text="${aboutTitle}">Giới thiệu</h3>
+        <p class="lead" th:text="${mission}">Sứ mệnh</p>
+        <hr />
+        <h5>Quy trình đặt lịch tư vấn 3 bước đơn giản:</h5>
+        <ol class="mt-2">
+          <li>Tìm kiếm và lựa chọn <strong>Gói tư vấn</strong> phù hợp với nhu cầu học tập/nghề nghiệp.</li>
+          <li>Điền thông tin vào <strong>Form đặt lịch</strong> và chọn khung giờ mong muốn.</li>
+          <li>Nhận xác nhận và tham gia buổi tư vấn 1-1 cùng Chuyên viên.</li>
+        </ol>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\home\help.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{menu.help}">Trợ giúp</title>
+  </head>
+  <body>
+    <section>
+      <div class="card shadow-sm border-0 p-4">
+        <h3 class="fw-bold text-primary mb-3" th:text="#{menu.help}">Trợ giúp & Câu hỏi thường gặp</h3>
+        <div class="mb-3">
+          <h6 class="fw-bold">1. Làm sao để đổi lịch hoặc hủy lịch tư vấn?</h6>
+          <p class="text-muted">Sinh viên có thể vào mục "Lịch đã đặt" trên thanh menu để xem chi tiết hoặc gửi yêu cầu hỗ trợ.</p>
+        </div>
+        <div class="mb-3">
+          <h6 class="fw-bold">2. Tôi có thể đính kèm CV trước buổi tư vấn không?</h6>
+          <p class="text-muted">Có, tại trang Form đặt lịch có mục Upload tài liệu/minh chứng để bạn gửi trước CV cho chuyên viên.</p>
+        </div>
+        <div class="alert alert-info mb-0"><strong>Hotline hỗ trợ:</strong> <span th:text="${hotline}"></span> | <strong>Email:</strong> <span th:text="${supportEmail}"></span></div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\home\index.html
+========================================
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::section})}">
+  <head>
+    <title th:text="#{menu.home}">Trang chủ</title>
+  </head>
+  <body>
+    <section>
+      <!-- Thông tin giới thiệu ngắn từ Controller -->
+      <div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-primary border-5">
+        <h3 class="fw-bold text-primary" th:text="${systemName}">Tên hệ thống</h3>
+        <p class="mb-0 text-secondary" th:text="${shortDesc}">Mô tả ngắn</p>
+      </div>
+
+      <!-- Thống kê tổng quan -->
+      <div class="row g-3 mb-4 text-center">
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted" th:text="#{home.stats.packages}">Tổng số gói tư vấn</h6>
+            <h2 class="fw-bold text-primary mb-0" th:text="${totalPackages}">0</h2>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted" th:text="#{home.stats.bookings}">Tổng lượt đặt lịch</h6>
+            <h2 class="fw-bold text-success mb-0" th:text="${totalBookings}">0</h2>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted" th:text="#{home.stats.consultants}">Chuyên viên đồng hành</h6>
+            <h2 class="fw-bold text-info mb-0" th:text="${#lists.size(consultants)}">0</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách gói tư vấn nổi bật -->
+      <h4 class="fw-bold mb-3 border-bottom pb-2" th:text="#{home.featured.packages}">Gói Tư Vấn Nổi Bật</h4>
+      <div class="row g-4 mb-5">
+        <div class="col-md-6" th:each="pkg : ${featuredPackages}">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+              <span class="badge bg-info text-dark mb-2" th:text="${pkg.category.name}">Loại</span>
+              <h5 class="card-title fw-bold" th:text="${pkg.name}">Tên gói</h5>
+              <p class="card-text text-muted small" th:text="${pkg.description}">Mô tả</p>
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="fs-5 fw-bold text-danger">
+                  <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                  <small class="text-muted fs-6">/ <span th:text="${pkg.duration}">60</span> phút</small>
+                </span>
+                <div>
+                  <a th:href="@{/consultation/detail/{id}(id=${pkg.id})}" class="btn btn-sm btn-outline-primary" th:text="#{btn.detail}">Xem chi tiết</a>
+                  <a th:href="@{/booking/form(packageId=${pkg.id})}" class="btn btn-sm btn-primary" th:text="#{btn.book}">Đặt lịch</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách chuyên viên tiêu biểu -->
+      <h4 class="fw-bold mb-3 border-bottom pb-2" th:text="#{home.featured.consultants}">Chuyên Viên Tiêu Biểu</h4>
+      <div class="row g-3">
+        <div class="col-md-3" th:each="con : ${consultants}">
+          <div class="card h-100 shadow-sm border-0 text-center p-3">
+            <h6 class="fw-bold text-dark mb-1" th:text="${con.consultantName}">Tên chuyên viên</h6>
+            <p class="text-primary small mb-1" th:text="${con.specialty}">Chuyên môn</p>
+            <small class="text-muted" th:text="${con.account.email}">Email</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\templates\layout\main-layout.html
+========================================
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:replace="${title}">CareerPath Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+      body {
+        background-color: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .hero-header {
+        background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+        color: white;
+        padding: 25px 0;
+      }
+      main {
+        flex: 1;
+      }
+      footer {
+        background-color: #212529;
+        color: #adb5bd;
+        padding: 25px 0;
+        margin-top: 40px;
+      }
+      .footer-link {
+        color: #dee2e6;
+        text-decoration: none;
+        margin: 0 12px;
+        font-weight: 500;
+      }
+      .footer-link:hover {
+        color: #0dcaf0;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. HEADER DÙNG CHUNG -->
+    <header class="hero-header shadow-sm">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1 fw-bold" th:text="#{app.title}">CareerPath Booking Portal</h2>
+          <p class="mb-0 opacity-75" th:text="#{app.subtitle}">Hệ thống đặt lịch tư vấn</p>
+        </div>
+        <!-- Nút chuyển đổi Đa ngôn ngữ Việt - Anh -->
+        <div>
+          <a href="?lang=vi" class="btn btn-sm btn-light fw-bold me-1" th:text="#{menu.lang.vi}">Tiếng Việt</a>
+          <a href="?lang=en" class="btn btn-sm btn-outline-light fw-bold" th:text="#{menu.lang.en}">English</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MENU ĐIỀU HƯỚNG DÙNG CHUNG (Đã bỏ Giới thiệu & Trợ giúp cho gọn) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+      <div class="container">
+        <div class="navbar-nav me-auto">
+          <a class="nav-link" th:href="@{/home/index}" th:text="#{menu.home}">Trang chủ</a>
+          <a class="nav-link" th:href="@{/consultation/list}" th:text="#{menu.packages}">Gói tư vấn</a>
+          <!-- Chỉ hiện cho Khách (chưa login) hoặc Sinh viên (STUDENT) -->
+          <th:block th:if="${session.currentUser == null or session.currentUser.student}">
+            <a class="nav-link" th:href="@{/booking/form}">Đặt lịch</a>
+            <a class="nav-link" th:href="@{/booking/list}">Lịch của tôi</a>
+            <a class="nav-link" th:href="@{/cart/view}">Giỏ đặt lịch</a>
+          </th:block>
+
+          <!-- Chuyên viên & Admin thấy nút Lịch làm việc -->
+          <a class="nav-link text-warning fw-semibold" th:if="${session.currentUser != null and (session.currentUser.consultant or session.currentUser.admin)}" th:href="@{/consultant/schedule}">Lịch làm việc</a>
+
+          <!-- Chỉ Admin thấy cụm Quản trị & Báo cáo -->
+          <a class="nav-link text-info fw-semibold" th:if="${session.currentUser != null and session.currentUser.admin}" th:href="@{/admin/package}">Quản trị</a>
+
+          <a class="nav-link text-info fw-semibold" th:if="${session.currentUser != null and session.currentUser.admin}" th:href="@{/admin/report}">Báo cáo</a>
+        </div>
+
+        <!-- Khu vực Tài khoản bên phải thanh Menu -->
+        <div class="navbar-nav align-items-center">
+          <th:block th:if="${session.currentUser == null}">
+            <a class="nav-link text-info fw-bold" th:href="@{/auth/login}" th:text="#{menu.login}">Đăng nhập</a>
+            <a class="btn btn-sm btn-outline-warning ms-2" th:href="@{/account/sign-up}" th:text="#{menu.register}">Đăng ký</a>
+          </th:block>
+
+          <th:block th:if="${session.currentUser != null}">
+            <span class="navbar-text text-light me-3"> 👤 <strong class="text-warning" th:text="${session.currentUser.fullname}"></strong> (<span class="small" th:text="${session.currentUser.role}"></span>) </span>
+            <a class="btn btn-sm btn-danger" th:href="@{/auth/logout}" th:text="#{menu.logout}">Đăng xuất</a>
+          </th:block>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 3. CONTENT (NỘI DUNG RIÊNG CỦA TỪNG TRANG) -->
+    <main class="container my-4">
+      <div th:replace="${content}"></div>
+    </main>
+
+    <!-- 4. FOOTER DÙNG CHUNG (Chứa link Giới thiệu & Trợ giúp) -->
+    <footer class="text-center">
+      <div class="container">
+        <div class="mb-2">
+          <a class="footer-link" th:href="@{/home/index}" th:text="#{menu.home}">Trang chủ</a> | <a class="footer-link" th:href="@{/home/about}" th:text="#{menu.about}">Giới thiệu</a> | <a class="footer-link" th:href="@{/home/help}" th:text="#{menu.help}">Trợ giúp</a> |
+          <a class="footer-link" th:href="@{/system/status}">System Status (JSON)</a>
+        </div>
+        <div class="small opacity-75" th:text="#{footer.copyright}">© 2026 FPT Polytechnic - Hệ thống CareerPath Booking Portal (SOF3022)</div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+

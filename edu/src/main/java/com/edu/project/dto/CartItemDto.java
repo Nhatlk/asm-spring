@@ -13,13 +13,13 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CartItem implements Serializable {
+public class CartItemDto implements Serializable {
     private Integer packageId;
     private String packageName;
     private BigDecimal price;
     private Integer duration; // Khớp tên thuộc tính duration của ConsultationPackage
     private int quantity;     // Số lượng buổi tư vấn đặt
-    private Integer durationMinutes;
+    // private Integer durationMinutes;
 
     // Thông tin lịch hẹn tùy chọn cho từng mục trong giỏ (CART-01)
     private Integer consultantId;

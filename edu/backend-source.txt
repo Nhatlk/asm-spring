@@ -1,8 +1,317 @@
-﻿
-==================================================
-FILE: src\main\java\com\edu\project\EduApplication.java
-==================================================
+﻿========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\pom.xml
+========================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.2</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.edu</groupId>
+	<artifactId>edu</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
+	<name>edu</name>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+				<groupId>org.springframework.security</groupId>
+				<artifactId>spring-security-crypto</artifactId>
+		</dependency>
+	<!-- Starter chuẩn chứa trọn bộ công cụ test của Spring Boot -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
 
+    <!-- H2 Database (Tùy chọn cực kỳ khuyên dùng cho Integration Test để không ảnh hưởng DB thật) -->
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+        <scope>test</scope>
+    </dependency>
+		<!-- Spring Data JPA -->
+		<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!-- SQL Server JDBC Driver -->
+		<dependency>
+				<groupId>com.microsoft.sqlserver</groupId>
+				<artifactId>mssql-jdbc</artifactId>
+				<scope>runtime</scope>
+		</dependency>
+	
+
+		<dependency>   
+    	<groupId>org.springframework.boot</groupId>
+    	<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\resources\SQLQuery1.sql
+========================================
+CREATE DATABASE CareerPathBooking;
+GO
+
+USE CareerPathBooking;
+GO
+
+-- 1. Bảng Accounts
+CREATE TABLE Accounts (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    username NVARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    fullname NVARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    role NVARCHAR(20) NOT NULL DEFAULT 'STUDENT', -- ADMIN / CONSULTANT / STUDENT
+    active BIT NOT NULL DEFAULT 1
+);
+GO
+
+-- 2. Bảng ConsultationCategories
+CREATE TABLE ConsultationCategories (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(150) NOT NULL
+);
+GO
+
+-- 3. Bảng ConsultationPackages
+CREATE TABLE ConsultationPackages (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    category_id INT NOT NULL,
+    name NVARCHAR(150) NOT NULL,
+    image NVARCHAR(255),
+    price DECIMAL(18,2) NOT NULL,
+    duration INT NOT NULL,
+    description NVARCHAR(500),
+    active BIT NOT NULL DEFAULT 1,
+    CONSTRAINT FK_Packages_Categories FOREIGN KEY (category_id)
+        REFERENCES ConsultationCategories(id)
+);
+GO
+
+-- 4. Bảng Consultants (Quan hệ 1-1 với Accounts)
+CREATE TABLE Consultants (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    account_id INT NOT NULL UNIQUE,
+    consultant_name NVARCHAR(150) NOT NULL,
+    specialty NVARCHAR(150) NOT NULL,
+    active BIT NOT NULL DEFAULT 1,
+    CONSTRAINT FK_Consultants_Accounts FOREIGN KEY (account_id)
+        REFERENCES Accounts(id)
+);
+GO
+
+-- 5. Bảng Bookings
+CREATE TABLE Bookings (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    account_id INT NOT NULL,
+    booking_date DATE NOT NULL DEFAULT GETDATE(),
+    status NVARCHAR(30) NOT NULL DEFAULT 'NEW', -- NEW / CONFIRMED / DONE / CANCELLED
+    note NVARCHAR(255),
+    CONSTRAINT FK_Bookings_Accounts FOREIGN KEY (account_id)
+        REFERENCES Accounts(id)
+);
+GO
+
+-- 6. Bảng BookingDetails
+CREATE TABLE BookingDetails (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    booking_id INT NOT NULL,
+    package_id INT NOT NULL,
+    consultant_id INT NOT NULL,
+    price DECIMAL(18,2) NOT NULL,
+    preferred_date DATE NOT NULL,
+    preferred_time NVARCHAR(50) NOT NULL,
+    paid BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_BookingDetails_Bookings FOREIGN KEY (booking_id)
+        REFERENCES Bookings(id),
+    CONSTRAINT FK_BookingDetails_Packages FOREIGN KEY (package_id)
+        REFERENCES ConsultationPackages(id),
+    CONSTRAINT FK_BookingDetails_Consultants FOREIGN KEY (consultant_id)
+        REFERENCES Consultants(id)
+);
+GO
+-- Bảng lưu phiên đăng nhập Remember Me (Series + Token Rotation)
+IF OBJECT_ID('dbo.PersistentLogins', 'U') IS NULL
+BEGIN
+    CREATE TABLE PersistentLogins (
+        series      VARCHAR(64)  PRIMARY KEY,
+        account_id  INT          NOT NULL,
+        token_hash  VARCHAR(64)  NOT NULL,
+        last_used   DATETIME2    NOT NULL DEFAULT GETDATE(),
+        expires_at  DATETIME2    NOT NULL,
+        CONSTRAINT FK_PersistentLogins_Accounts
+            FOREIGN KEY (account_id) REFERENCES Accounts(id) ON DELETE CASCADE
+    );
+END;
+GO
+
+-- =========================================================================
+-- DỮ LIỆU MẪU (SAMPLE DATA)
+-- =========================================================================
+
+-- 1. Accounts (Id tự tăng từ 1 -> 7)
+INSERT INTO Accounts (username, password, fullname, email, role, active) VALUES
+('admin',       '123456', N'Quản Trị Viên Hệ Thống',  'admin@fpt.edu.vn',   'ADMIN',      1), -- id = 1
+('consultant1', '123456', N'Nguyễn Văn An',           'annv@fpt.edu.vn',    'CONSULTANT', 1), -- id = 2
+('consultant2', '123456', N'Trần Thị Bình',           'binhtt@fpt.edu.vn',  'CONSULTANT', 1), -- id = 3
+('consultant3', '123456', N'Lê Hoàng Cường',          'cuonglh@fpt.edu.vn', 'CONSULTANT', 1), -- id = 4
+('consultant4', '123456', N'Phạm Minh Dung',          'dungpm@fpt.edu.vn',  'CONSULTANT', 1), -- id = 5
+('student',     '123456', N'Nguyễn Minh Nhật',        'nhatnm@fpt.edu.vn',  'STUDENT',    1), -- id = 6
+('locked',      '123456', N'Tài Khoản Bị Khóa',       'locked@fpt.edu.vn',  'STUDENT',    0); -- id = 7
+
+-- 2. ConsultationCategories (Id tự tăng từ 1 -> 4)
+INSERT INTO ConsultationCategories (name) VALUES
+(N'Định hướng nghề nghiệp IT'),  -- id = 1
+(N'Review CV & Phỏng vấn'),      -- id = 2
+(N'Tư vấn lộ trình học tập'),    -- id = 3
+(N'Kỹ năng mềm & Tiếng Anh');    -- id = 4
+
+-- 3. Consultants (Liên kết 1-1 với Accounts id 2 -> 5)
+INSERT INTO Consultants (account_id, consultant_name, specialty, active) VALUES
+(2, N'ThS. Nguyễn Văn An',      N'Kiến trúc sư Phần mềm / Java Backend',       1), -- id = 1
+(3, N'Chuyên gia Trần Thị Bình', N'HR Manager / Tuyển dụng IT',                1), -- id = 2
+(4, N'TS. Lê Hoàng Cường',      N'Trí tuệ nhân tạo & Data Science',            1), -- id = 3
+(5, N'Cô Phạm Minh Dung',       N'Kỹ năng giao tiếp & Phỏng vấn quốc tế',      1); -- id = 4
+
+-- 4. ConsultationPackages (Id tự tăng từ 1 -> 6)
+INSERT INTO ConsultationPackages (category_id, name, image, price, duration, description, active) VALUES
+(1, N'Tư vấn lộ trình Java Spring Boot 1-1',               'pkg-java.jpg',    350000.00, 60, N'Đánh giá năng lực hiện tại và xây dựng lộ trình trở thành lập trình viên Java Backend thực chiến.', 1),
+(2, N'Sửa CV & Phỏng vấn thử vị trí Intern/Fresher',       'pkg-cv.jpg',      250000.00, 45, N'Chỉnh sửa chi tiết CV chuẩn ATS và thực hành phỏng vấn thử 1-1 cùng HR Manager.', 1),
+(1, N'Định hướng chuyên ngành AI & Dữ liệu',               'pkg-ai.jpg',      500000.00, 90, N'Giải đáp thắc mắc về cơ hội nghề nghiệp mảng AI, Data Analyst và hướng dẫn chọn đề tài tốt nghiệp.', 1),
+(3, N'Chiến lược học tốt và vượt qua kỳ Bảo vệ ASM',       'pkg-study.jpg',   150000.00, 45, N'Hướng dẫn cách tổ chức source code, đọc hiểu luồng MVC và kỹ năng trả lời câu hỏi bảo vệ.', 1),
+(4, N'Luyện phỏng vấn Tiếng Anh chuyên ngành IT',          'pkg-english.jpg', 400000.00, 60, N'Rèn luyện phản xạ trả lời các câu hỏi tình huống bằng tiếng Anh khi ứng tuyển công ty đa quốc gia.', 1),
+(3, N'Tư vấn chuyển ngành sang Lập trình Web',             'pkg-web.jpg',     300000.00, 60, N'Dành cho sinh viên trái ngành hoặc muốn bắt đầu lại từ gốc với lộ trình cá nhân hóa.', 0);
+
+-- 5. Bookings (Sinh viên id = 6 đặt lịch)
+INSERT INTO Bookings (account_id, booking_date, status, note) VALUES
+(6, GETDATE(), 'CONFIRMED', N'Em muốn nhờ thầy định hướng lộ trình làm dự án Spring Boot MVC.');
+
+-- 6. BookingDetails
+INSERT INTO BookingDetails (booking_id, package_id, consultant_id, price, preferred_date, preferred_time, paid) VALUES
+(1, 1, 1, 350000.00, DATEADD(DAY, 3, GETDATE()), N'09:00 - 10:00', 1);
+GO
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\EduApplication.java
+========================================
 package com.edu.project;
 
 import org.springframework.boot.SpringApplication;
@@ -20,10 +329,9 @@ public class EduApplication {
 }
 
 
-==================================================
-FILE: src\main\java\com\edu\project\config\I19nConfig.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\config\I19nConfig.java
+========================================
 package com.edu.project.config;
 
 import java.time.Duration;
@@ -65,14 +373,14 @@ public class I19nConfig implements WebMvcConfigurer{
 }
 
 
-==================================================
-FILE: src\main\java\com\edu\project\config\InterceptorConfig.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\config\InterceptorConfig.java
+========================================
 package com.edu.project.config;
 
 import com.edu.project.interceptor.AuthInterceptor;
 import com.edu.project.interceptor.LogInterceptor;
+import com.edu.project.interceptor.RememberMeInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -81,19 +389,27 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class InterceptorConfig implements WebMvcConfigurer {
 
+
         @Autowired
         private AuthInterceptor authInterceptor;
 
         @Autowired
         private LogInterceptor logInterceptor;
 
+        @Autowired
+        private RememberMeInterceptor rememberMeInterceptor;
+
         @Override
         public void addInterceptors(InterceptorRegistry registry) {
-                // 1. Đăng ký LogInterceptor chạy trước để ghi nhận request
+                // 1. Chạy RememberMe trước để kịp khôi phục Session nếu user quay lại
+                registry.addInterceptor(rememberMeInterceptor)
+                                .addPathPatterns("/**")
+                                .excludePathPatterns("/css/**", "/js/**", "/images/**", "/auth/logout");
+                // 2. Đăng ký LogInterceptor ghi nhận request
                 registry.addInterceptor(logInterceptor)
                                 .addPathPatterns("/booking/**", "/account/**", "/consultant/**", "/admin/**");
 
-                // 2. Đăng ký AuthInterceptor chạy sau để kiểm tra đăng nhập & phân quyền
+                // 3. Đăng ký AuthInterceptor chạy sau để kiểm tra đăng nhập & phân quyền
                 registry.addInterceptor(authInterceptor)
                                 .addPathPatterns("/booking/**", "/account/**", "/consultant/**", "/admin/**")
                                 .excludePathPatterns(
@@ -106,21 +422,41 @@ public class InterceptorConfig implements WebMvcConfigurer {
         }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\AccountController.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\config\PasswordConfig.java
+========================================
+package com.edu.project.config;
 
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+@Configuration
+public class PasswordConfig {
+    @Bean
+    public BCryptPasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\AccountController.java
+========================================
 package com.edu.project.controller;
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.Account;
 import com.edu.project.service.AccountService;
 import com.edu.project.service.cookie.*;
 import com.edu.project.service.mail.MailServiceImpl;
+import com.edu.project.service.rememberMe.RememberMeService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -132,6 +468,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AccountController {
+    @Autowired
+    private RememberMeService rememberMeService;
 
     @Autowired
     private AccountService accountService;
@@ -142,11 +480,12 @@ public class AccountController {
     @Autowired
     private MailServiceImpl mailService;
 
+    @Autowired
+    private HttpServletRequest request;
     // 1. Hiển thị trang Đăng nhập (GET /auth/login)
     @GetMapping("/auth/login")
     public String showLoginForm(Model model) {
-        model.addAttribute("savedUsername", cookieService.getValue("user"));
-        model.addAttribute("savedPassword", cookieService.getValue("pass"));
+        //model.addAttribute("savedUsername", cookieService.getValue("user"));
         return "account/login";
     }
 
@@ -174,15 +513,21 @@ public class AccountController {
 
         // Xử lý Remember Me (Lưu cookie 10 ngày = 240 giờ)
         if (remember) {
-            cookieService.add("user", username.trim(), 240);
-            cookieService.add("pass", password, 240);
+            // cookieService.add("user", username.trim(), 240);
+            // cookieService.add("pass", password, 240);
+            rememberMeService.clearCurrentDevice(cookieService.getRawValue(RememberMeService.COOKIE_NAME));
+            rememberMeService.createRememberMe(acc);
         } else {
-            cookieService.remove("user");
-            cookieService.remove("pass");
+            // cookieService.remove("user");
+            // cookieService.remove("pass");
+            rememberMeService.clearCurrentDevice(cookieService.getRawValue(RememberMeService.COOKIE_NAME));
         }
 
         // Chuyển sang DTO UserInfo gọn nhẹ trước khi lưu Session
-        UserInfo userInfo = UserInfo.fromAccount(acc);
+        UserInfoDto userInfo = UserInfoDto.fromAccount(acc);
+        System.out.println("Session ID cũ:  " + session.getId());
+        request.changeSessionId(); // Giữ nguyên dữ liệu session nhưng cấp mã JSESSIONID mới toanh
+        System.out.println("Session ID mới: " + session.getId());
         session.setAttribute("currentUser", userInfo);
         redirectAttributes.addFlashAttribute("successMessage", "Xin chào, " + userInfo.getFullname() + "!");
 
@@ -199,7 +544,9 @@ public class AccountController {
     // 3. Đăng xuất (GET /auth/logout)
     @GetMapping("/auth/logout")
     public String logout(HttpSession session) {
-        session.removeAttribute("currentUser");
+        // session.removeAttribute("currentUser");
+        rememberMeService.clearCurrentDevice(cookieService.getRawValue(RememberMeService.COOKIE_NAME));
+        session.invalidate();
         return "redirect:/auth/login";
     }
 
@@ -233,7 +580,6 @@ public class AccountController {
         if (result.hasErrors() || passwordMismatch) {
             return "account/sign-up";
         }
-
         accountService.registerNewStudent(account);
         mailService.sendWelcomeAccount(account);
         redirectAttributes.addFlashAttribute("successMessage",
@@ -242,10 +588,9 @@ public class AccountController {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\AdminController.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\AdminController.java
+========================================
 package com.edu.project.controller;
 
 import com.edu.project.entity.ConsultationCategory;
@@ -394,20 +739,20 @@ public class AdminController {
   }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\BookingController.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\BookingController.java
+========================================
 package com.edu.project.controller;
 
-import com.edu.project.dto.BookingForm;
-import com.edu.project.dto.CartItem;
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.BookingFormDto;
+import com.edu.project.dto.CartItemDto;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.Consultant;
 import com.edu.project.entity.ConsultationPackage;
 import com.edu.project.service.BookingService;
-import com.edu.project.service.CartService;
 import com.edu.project.service.ConsultationService;
+import com.edu.project.service.cart.CartService;
+
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -457,14 +802,14 @@ public class BookingController {
     public String showForm(@RequestParam(value = "packageId", required = false) Integer packageId,
             HttpSession session,
             Model model) {
-        BookingForm form = new BookingForm();
+        BookingFormDto form = new BookingFormDto();
 
         if (packageId != null && consultationService.getPackageById(packageId) != null) {
             form.setConsultationPackageId(packageId);
         }
 
         // Tự động điền sẵn họ tên và email nếu người dùng đã đăng nhập
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user != null) {
             form.setFullName(user.getFullname());
             form.setEmail(user.getEmail());
@@ -476,7 +821,7 @@ public class BookingController {
 
     // 2. Xử lý đặt lịch từ Form -> Lưu xuống SQL Server (POST /booking/save)
     @PostMapping("/save")
-    public String saveBooking(@Valid @ModelAttribute("bookingForm") BookingForm bookingForm,
+    public String saveBooking(@Valid @ModelAttribute("bookingForm") BookingFormDto bookingForm,
             BindingResult result,
             HttpSession session,
             RedirectAttributes redirectAttributes,
@@ -486,14 +831,14 @@ public class BookingController {
             return "booking/form";
         }
 
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
 
         // Chuyển thông tin form thành 1 mục để dùng chung luồng lưu DB của
         // BookingService
-        CartItem singleItem = CartItem.builder()
+        CartItemDto singleItem = CartItemDto.builder()
                 .packageId(bookingForm.getConsultationPackageId())
                 .consultantId(bookingForm.getConsultantId())
                 .preferredDate(bookingForm.getPreferredDate())
@@ -512,7 +857,7 @@ public class BookingController {
     public String checkoutCart(@RequestParam(value = "note", required = false) String note,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -532,7 +877,7 @@ public class BookingController {
     // 4. Hiển thị danh sách lịch đã đặt theo vai trò (GET /booking/list)
     @GetMapping("/list")
     public String listBookings(HttpSession session, Model model) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -550,7 +895,7 @@ public class BookingController {
     public String cancelBooking(@PathVariable("id") Integer id,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -565,15 +910,15 @@ public class BookingController {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\CartController.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\CartController.java
+========================================
 package com.edu.project.controller;
 
 import com.edu.project.entity.Consultant;
-import com.edu.project.service.CartService;
 import com.edu.project.service.ConsultationService;
+import com.edu.project.service.cart.CartService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -646,14 +991,13 @@ public class CartController {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\ConsultantController.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\ConsultantController.java
+========================================
 package com.edu.project.controller;
 
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.BookingDetail;
 import com.edu.project.service.BookingService;
 import jakarta.servlet.http.HttpSession;
@@ -674,7 +1018,7 @@ public class ConsultantController {
 
     @GetMapping("/schedule")
     public String viewSchedule(HttpSession session, Model model) {
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
         if (user == null) {
             return "redirect:/auth/login";
         }
@@ -707,10 +1051,9 @@ public class ConsultantController {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\ConsultationController.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\ConsultationController.java
+========================================
 package com.edu.project.controller;
 
 import java.math.BigDecimal;
@@ -832,10 +1175,9 @@ public class ConsultationController {
   }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\controller\HomeController.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\controller\HomeController.java
+========================================
 package com.edu.project.controller;
 
 import com.edu.project.service.BookingService;
@@ -902,10 +1244,9 @@ public class HomeController {
   }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\dto\BookingForm.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\dto\BookingFormDto.java
+========================================
 package com.edu.project.dto;
 
 import jakarta.validation.constraints.*;
@@ -920,7 +1261,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class BookingForm {
+public class BookingFormDto {
 
     @NotBlank(message = "Họ tên người đặt không được để trống")
     private String fullName;
@@ -954,10 +1295,9 @@ public class BookingForm {
     private MultipartFile attachment;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\dto\BookingRecord.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\dto\BookingRecordDto.java
+========================================
 package com.edu.project.dto;
 
 import lombok.AllArgsConstructor;
@@ -975,7 +1315,7 @@ import com.edu.project.entity.ConsultationPackage;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder 
-public class BookingRecord {
+public class BookingRecordDto {
     private Long id;
     private String fullName;
     private String email;
@@ -990,10 +1330,9 @@ public class BookingRecord {
     private Date createdAt;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\dto\CartItem.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\dto\CartItemDto.java
+========================================
 package com.edu.project.dto;
 
 import lombok.AllArgsConstructor;
@@ -1009,13 +1348,13 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CartItem implements Serializable {
+public class CartItemDto implements Serializable {
     private Integer packageId;
     private String packageName;
     private BigDecimal price;
     private Integer duration; // Khớp tên thuộc tính duration của ConsultationPackage
     private int quantity;     // Số lượng buổi tư vấn đặt
-    private Integer durationMinutes;
+    // private Integer durationMinutes;
 
     // Thông tin lịch hẹn tùy chọn cho từng mục trong giỏ (CART-01)
     private Integer consultantId;
@@ -1029,10 +1368,9 @@ public class CartItem implements Serializable {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\dto\MailInfo.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\dto\MailInfoDto.java
+========================================
 package com.edu.project.dto;
 
 import lombok.AllArgsConstructor;
@@ -1044,7 +1382,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor 
 @AllArgsConstructor 
 @Builder 
-public class MailInfo {
+public class MailInfoDto {
     @Builder.Default
     private String from = "CareerPath Portal <noreply@careerpath.edu.vn>";
     private String to;
@@ -1056,10 +1394,9 @@ public class MailInfo {
 }
 
 
-==================================================
-FILE: src\main\java\com\edu\project\dto\UserInfo.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\dto\UserInfoDto.java
+========================================
 package com.edu.project.dto;
 
 import com.edu.project.entity.Account;
@@ -1067,6 +1404,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Builder.Default;
 
 import java.io.Serializable;
 
@@ -1074,13 +1412,15 @@ import java.io.Serializable;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserInfo implements Serializable {
+public class UserInfoDto implements Serializable {
     private Integer id;
     private String username;
     private String fullname;
     private String email;
     private String role; // ADMIN / CONSULTANT / STUDENT
     private Integer consultantId; // Khác null nếu là CONSULTANT
+    @Default
+    private int session_version = 1;
 
     public boolean isAdmin() {
         return "ADMIN".equalsIgnoreCase(this.role);
@@ -1094,11 +1434,11 @@ public class UserInfo implements Serializable {
         return "STUDENT".equalsIgnoreCase(this.role);
     }
 
-    public static UserInfo fromAccount(Account acc) {
+    public static UserInfoDto fromAccount(Account acc) {
         if (acc == null) return null;
-        return UserInfo.builder()
+        return UserInfoDto.builder()
                 .id(acc.getId())
-                .username(acc.getUsername())
+                // .username(acc.getUsername())
                 .fullname(acc.getFullname())
                 .email(acc.getEmail())
                 .role(acc.getRole())
@@ -1107,10 +1447,9 @@ public class UserInfo implements Serializable {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\entity\Account.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\Account.java
+========================================
 package com.edu.project.entity;
 
 import jakarta.persistence.*;
@@ -1172,10 +1511,9 @@ public class Account {
     private List<Booking> bookings;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\entity\Booking.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\Booking.java
+========================================
 package com.edu.project.entity;
 
 import jakarta.persistence.*;
@@ -1218,10 +1556,9 @@ public class Booking {
     private List<BookingDetail> bookingDetails;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\entity\BookingDetail.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\BookingDetail.java
+========================================
 package com.edu.project.entity;
 
 import jakarta.persistence.*;
@@ -1269,10 +1606,61 @@ public class BookingDetail {
     private Boolean paid = false;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\entity\Consultant.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\CartItem.java
+========================================
+package com.edu.project.entity;
 
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(
+    name = "CartItems",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"account_id", "package_id"})
+)
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class CartItem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "account_id", nullable = false)
+    private Account account;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "package_id", nullable = false)
+    private ConsultationPackage consultationPackage;
+
+    @Column(name = "quantity", nullable = false)
+    private int quantity;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "consultant_id")
+    private Consultant consultant;
+
+    @Column(name = "preferred_date")
+    private LocalDate preferredDate;
+
+    @Column(name = "preferred_time", length = 50)
+    private String preferredTime;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\Consultant.java
+========================================
 package com.edu.project.entity;
 
 import jakarta.persistence.*;
@@ -1316,10 +1704,9 @@ public class Consultant {
     private List<BookingDetail> bookingDetails;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\entity\ConsultationCategory.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\ConsultationCategory.java
+========================================
 package com.edu.project.entity;
 
 import jakarta.persistence.*;
@@ -1351,10 +1738,9 @@ public class ConsultationCategory {
     private List<ConsultationPackage> packages;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\entity\ConsultationPackage.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\ConsultationPackage.java
+========================================
 package com.edu.project.entity;
 
 import jakarta.persistence.*;
@@ -1414,14 +1800,48 @@ public class ConsultationPackage {
     private List<BookingDetail> bookingDetails;
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\interceptor\AuthInterceptor.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\entity\PersistentLogin.java
+========================================
+package com.edu.project.entity;
 
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "PersistentLogins")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class PersistentLogin {
+
+    @Id
+    @Column(name = "series", length = 64)
+    private String series;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "account_id", nullable = false)
+    private Account account;
+
+    @Column(name = "token_hash", nullable = false, length = 64)
+    private String tokenHash;
+
+    @Column(name = "last_used", nullable = false)
+    private LocalDateTime lastUsed;
+
+    @Column(name = "expires_at", nullable = false)
+    private LocalDateTime expiresAt;
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\interceptor\AuthInterceptor.java
+========================================
 package com.edu.project.interceptor;
 
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -1438,7 +1858,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String uri = request.getRequestURI();
         HttpSession session = request.getSession();
-        UserInfo user = (UserInfo) session.getAttribute("currentUser");
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
 
         // 1. Chưa đăng nhập -> Lưu URL quay lại (kèm query string, tránh lưu POST gây lỗi 405)
         if (user == null) {
@@ -1481,13 +1901,12 @@ public class AuthInterceptor implements HandlerInterceptor {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\interceptor\LogInterceptor.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\interceptor\LogInterceptor.java
+========================================
 package com.edu.project.interceptor;
 
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -1505,7 +1924,7 @@ public class LogInterceptor implements HandlerInterceptor {
         String uri = request.getRequestURI();
         HttpSession session = request.getSession(false); // false not false cho biến 
                                     // false: chỉ kiểm tra xem có session nào chưa, chưa thì trả về null ko tạo mới
-        UserInfo user = (session != null) ? (UserInfo) session.getAttribute("currentUser") : null;
+        UserInfoDto user = (session != null) ? (UserInfoDto) session.getAttribute("currentUser") : null;
 
         String actor = (user != null) ? user.getUsername() + " (" + user.getRole() + ")" : "Guest";
         String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
@@ -1515,10 +1934,80 @@ public class LogInterceptor implements HandlerInterceptor {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\repo\accountRepo\AccountRepository.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\interceptor\RememberMeInterceptor.java
+========================================
+package com.edu.project.interceptor;
 
+import com.edu.project.dto.UserInfoDto;
+import com.edu.project.service.cookie.CookieService;
+import com.edu.project.service.rememberMe.RememberMeService;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Component
+public class RememberMeInterceptor implements HandlerInterceptor {
+
+    @Autowired
+    private RememberMeService rememberMeService;
+
+    @Autowired
+    private CookieService cookieService;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        var session = request.getSession();
+
+        if (session.getAttribute("currentUser") == null && request.getCookies() != null) {
+            // for (Cookie c : request.getCookies()) {
+            //     if (RememberMeService.COOKIE_NAME.equals(c.getName())) {
+            //         UserInfo user = rememberMeService.autoLoginAndRotate(c.getValue());
+            //         if (user != null) {
+            //             session.setAttribute("currentUser", user);
+            //         }
+            //         break;
+            //     }
+            // }
+            Cookie cookie = cookieService.get(RememberMeService.COOKIE_NAME);
+            if (cookie != null) {
+                UserInfoDto user = rememberMeService.autoLoginAndRotate(cookie.getValue());
+                if (user != null) {
+                    session.setAttribute("currentUser", user);
+                }
+            }
+        }
+        return true; // Luôn cho đi tiếp sang AuthInterceptor
+    }
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\PersistentLoginRepo.java
+========================================
+package com.edu.project.repo;
+
+/**
+ * PersistentLoginRepo
+ */
+import com.edu.project.entity.PersistentLogin;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+public interface PersistentLoginRepo extends JpaRepository<PersistentLogin, String> {
+
+    // Dùng khi phát hiện bị hack: đá văng TOÀN BỘ thiết bị của tài khoản này
+    @Transactional
+    void deleteByAccountId(Integer accountId);
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\accountRepo\AccountRepo.java
+========================================
 package com.edu.project.repo.accountRepo;
 
 import com.edu.project.entity.Account;
@@ -1527,7 +2016,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface AccountRepository extends JpaRepository<Account, Integer> {
+public interface AccountRepo extends JpaRepository<Account, Integer> {
     Optional<Account> findByUsernameOrEmail(String username, String email);
     Optional<Account> findByEmail(String email);
     boolean existsByUsername(String username);
@@ -1535,10 +2024,9 @@ public interface AccountRepository extends JpaRepository<Account, Integer> {
     List<Account> findByRole(String role);
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\repo\bookingDetailRepo\BookingDetailRepo.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\bookingDetailRepo\BookingDetailRepo.java
+========================================
 package com.edu.project.repo.bookingDetailRepo;
 
 import com.edu.project.entity.BookingDetail;
@@ -1592,10 +2080,9 @@ public interface BookingDetailRepo extends JpaRepository<BookingDetail, Integer>
     */
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\repo\bookingRepo\BookingRepo.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\bookingRepo\BookingRepo.java
+========================================
 package com.edu.project.repo.bookingRepo;
 
 import com.edu.project.entity.Booking;
@@ -1611,10 +2098,34 @@ public interface BookingRepo extends JpaRepository<Booking, Integer> {
     List<Booking> findByBookingDate(LocalDate bookingDate);
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\repo\consultationCategoryRepo\ConsultationCategoryRepository.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\cartItem\CartItemRepo.java
+========================================
+package com.edu.project.repo.cartItem;
 
+import com.edu.project.entity.CartItem;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface CartItemRepo extends JpaRepository<CartItem, Integer> {
+
+    List<CartItem> findByAccountIdOrderByIdAsc(Integer accountId);
+
+    Optional<CartItem> findByAccountIdAndConsultationPackageId(Integer accountId, Integer packageId);
+
+    @Transactional
+    void deleteByAccountIdAndConsultationPackageId(Integer accountId, Integer packageId);
+
+    @Transactional
+    void deleteByAccountId(Integer accountId);
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\consultationCategoryRepo\ConsultationCategoryRepository.java
+========================================
 package com.edu.project.repo.consultationCategoryRepo;
 
 
@@ -1624,10 +2135,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ConsultationCategoryRepository extends JpaRepository<ConsultationCategory, Integer> {
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\repo\consultationPackageRepo\ConsultationPackageRepo.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\consultationPackageRepo\ConsultationPackageRepo.java
+========================================
 package com.edu.project.repo.consultationPackageRepo;
 
 import com.edu.project.entity.ConsultationPackage;
@@ -1671,10 +2181,9 @@ public interface ConsultationPackageRepo extends JpaRepository<ConsultationPacka
                         Pageable pageable);
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\repo\consultationRepo\ConsultantRepo.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\repo\consultationRepo\ConsultantRepo.java
+========================================
 package com.edu.project.repo.consultationRepo;
 
 import com.edu.project.entity.Consultant;
@@ -1691,16 +2200,17 @@ public interface ConsultantRepo extends JpaRepository<Consultant, Integer> {
     List<Consultant> findBySpecialtyContainingIgnoreCase(String specialty);
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\AccountService.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\AccountService.java
+========================================
 package com.edu.project.service;
 
+import com.edu.project.config.PasswordConfig;
 import com.edu.project.entity.Account;
-import com.edu.project.repo.accountRepo.AccountRepository;
+import com.edu.project.repo.accountRepo.AccountRepo;
 import com.edu.project.service.mail.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -1709,7 +2219,10 @@ import java.util.List;
 public class AccountService {
 
     @Autowired
-    private AccountRepository accountRepository;
+    private BCryptPasswordEncoder passwordEncoder;
+
+    @Autowired
+    private AccountRepo accountRepository;
 
     @Autowired
     private MailService mailService;
@@ -1736,7 +2249,20 @@ public class AccountService {
 
     public Account login(String loginInput, String password) {
     Account acc = accountRepository.findByUsernameOrEmail(loginInput, loginInput).orElse(null);
-    if (acc != null && acc.getPassword().equals(password)) {
+    
+    if(acc == null || password == null || password.isEmpty()) {
+        return null;
+    }
+
+    var passDB = acc.getPassword();
+    if(passDB.startsWith("$2a$") || passDB.startsWith("$2b$")){
+        return passwordEncoder.matches(password, passDB) ? acc : null;
+    }
+
+    // nân pass cũ
+    if(passDB.equals(password)) {
+        acc.setPassword(passwordEncoder.encode(password));
+        accountRepository.save(acc);
         return acc;
     }
     return null;
@@ -1745,6 +2271,7 @@ public class AccountService {
     public Account registerNewStudent(Account account) {
         account.setRole("STUDENT");
         account.setActive(true);
+        account.setPassword(passwordEncoder.encode(account.getPassword()));
         Account saved = accountRepository.save(account);
         mailService.sendWelcomeAccount(saved);
         return saved;
@@ -1755,13 +2282,12 @@ public class AccountService {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\BookingService.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\BookingService.java
+========================================
 package com.edu.project.service;
 
-import com.edu.project.dto.CartItem;
+import com.edu.project.dto.CartItemDto;
 import com.edu.project.entity.Account;
 import com.edu.project.entity.Booking;
 import com.edu.project.entity.BookingDetail;
@@ -1792,7 +2318,7 @@ public class BookingService {
     private BookingDetailRepo bookingDetailRepository;
 
     @Autowired
-    private AccountRepository accountRepository;
+    private AccountRepo accountRepository;
 
     @Autowired
     private ConsultationPackageRepo packageRepository;
@@ -1850,7 +2376,7 @@ public class BookingService {
 
     // Checkout từ Giỏ đặt lịch -> Lưu xuống Bookings & BookingDetails
     @Transactional
-    public Booking checkoutFromCart(Integer accountId, Collection<CartItem> cartItems, String note) {
+    public Booking checkoutFromCart(Integer accountId, Collection<CartItemDto> cartItems, String note) {
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản!"));
 
@@ -1865,7 +2391,7 @@ public class BookingService {
         // Chuyên viên mặc định nếu sinh viên chưa chọn cụ thể trong giỏ
         Consultant defaultConsultant = consultantRepository.findByActiveTrue().stream().findFirst().orElse(null);
 
-        for (CartItem item : cartItems) {
+        for (CartItemDto item : cartItems) {
             ConsultationPackage pkg = packageRepository.findById(item.getPackageId()).orElse(null);
             if (pkg == null)
                 continue;
@@ -1921,135 +2447,9 @@ public class BookingService {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\CartService.java
-==================================================
-
-package com.edu.project.service;
-
-import com.edu.project.dto.CartItem;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Collection;
-
-public interface CartService {
-    void add(Integer packageId);
-    void remove(Integer packageId);
-    void update(Integer packageId, int quantity);
-    void updateSchedule(Integer packageId, Integer consultantId, String consultantName,
-                        LocalDate preferredDate, String preferredTime);
-    void clear();
-    Collection<CartItem> getItems();
-    int getTotalCount();
-    BigDecimal getTotalAmount();
-}
-
-==================================================
-FILE: src\main\java\com\edu\project\service\CartServiceImpl.java
-==================================================
-
-package com.edu.project.service;
-
-import com.edu.project.dto.CartItem;
-import com.edu.project.entity.ConsultationPackage;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.web.context.annotation.SessionScope;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-@Service("cartService")
-@SessionScope // Mỗi phiên trình duyệt có một giỏ đặt lịch độc lập
-public class CartServiceImpl implements CartService {
-
-    @Autowired
-    private ConsultationService consultationService;
-
-    private final Map<Integer, CartItem> items = new LinkedHashMap<>();
-
-    @Override
-    public void add(Integer packageId) {
-        CartItem existing = items.get(packageId);
-        if (existing != null) {
-            existing.setQuantity(existing.getQuantity() + 1);
-        } else {
-            ConsultationPackage pkg = consultationService.getPackageById(packageId);
-            if (pkg != null) {
-                CartItem newItem = CartItem.builder()
-                        .packageId(pkg.getId())
-                        .packageName(pkg.getName())
-                        .price(pkg.getPrice())
-                        .duration(pkg.getDuration())
-                        .quantity(1)
-                        .build();
-                items.put(packageId, newItem);
-            }
-        }
-    }
-
-    @Override
-    public void remove(Integer packageId) {
-        items.remove(packageId);
-    }
-
-    @Override
-    public void update(Integer packageId, int quantity) {
-        CartItem item = items.get(packageId);
-        if (item != null) {
-            if (quantity <= 0) {
-                items.remove(packageId);
-            } else {
-                item.setQuantity(quantity);
-            }
-        }
-    }
-
-    @Override
-    public void updateSchedule(Integer packageId, Integer consultantId, String consultantName,
-                            LocalDate preferredDate, String preferredTime) {
-        CartItem item = items.get(packageId);
-        if (item != null) {
-            item.setConsultantId(consultantId);
-            item.setConsultantName(consultantName);
-            item.setPreferredDate(preferredDate);
-            item.setPreferredTime(preferredTime);
-        }
-    }
-
-    @Override
-    public void clear() {
-        items.clear();
-    }
-
-    @Override
-    public Collection<CartItem> getItems() {
-        return items.values();
-    }
-
-    @Override
-    public int getTotalCount() {
-        return items.values().stream()
-                .mapToInt(CartItem::getQuantity)
-                .sum();
-    }
-
-    @Override
-    public BigDecimal getTotalAmount() {
-        return items.values().stream()
-                .map(CartItem::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-}
-
-==================================================
-FILE: src\main\java\com\edu\project\service\ConsultationService.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\ConsultationService.java
+========================================
 package com.edu.project.service;
 
 import com.edu.project.entity.Consultant;
@@ -2178,10 +2578,312 @@ public class ConsultationService {
         }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\cookie\CookieService.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\cart\CartService.java
+========================================
+package com.edu.project.service.cart;
 
+import com.edu.project.dto.CartItemDto;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collection;
+
+public interface CartService {
+    void add(Integer packageId);
+    void remove(Integer packageId);
+    void update(Integer packageId, int quantity);
+    void updateSchedule(Integer packageId, Integer consultantId, String consultantName,
+                        LocalDate preferredDate, String preferredTime);
+    void clear();
+    Collection<CartItemDto> getItems();
+    int getTotalCount();
+    BigDecimal getTotalAmount();
+    // Gộp giỏ hàng tạm (RAM) của Guest vào DB khi vừa đăng nhập
+    void mergeGuestCartToDb(Integer accountId);
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\cart\CartServiceImpl.java
+========================================
+package com.edu.project.service.cart;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.SessionScope;
+
+import com.edu.project.dto.CartItemDto;
+import com.edu.project.dto.UserInfoDto;
+import com.edu.project.entity.Account;
+import com.edu.project.entity.CartItem;
+import com.edu.project.entity.Consultant;
+import com.edu.project.entity.ConsultationPackage;
+import com.edu.project.repo.accountRepo.AccountRepo; // Đổi đúng tên Repo Account của bạn nếu khác
+import com.edu.project.repo.cartItem.CartItemRepo;
+import com.edu.project.service.ConsultationService;
+
+import jakarta.servlet.http.HttpSession;
+
+@Service("cartService")
+@SessionScope
+public class CartServiceImpl implements CartService {
+
+    @Autowired
+    private ConsultationService consultationService;
+
+    @Autowired
+    private CartItemRepo cartItemRepo;
+
+    @Autowired
+    private AccountRepo accountRepo;
+
+    @Autowired
+    private HttpSession session;
+
+    // Giỏ hàng tạm trên RAM dành riêng cho Guest (chưa đăng nhập)
+    private final Map<Integer, CartItemDto> guestItems = new LinkedHashMap<>();
+
+    // --- HELPER: Kiểm tra đang là Guest (null) hay Customer (accountId) ---
+    private Integer getCurrentAccountId() {
+        UserInfoDto user = (UserInfoDto) session.getAttribute("currentUser");
+        return (user != null) ? user.getId() : null;
+    }
+
+    // --- HELPER: Chuyển Entity (DB) -> DTO (View) ---
+    private CartItemDto toDto(CartItem entity) {
+        ConsultationPackage pkg = entity.getConsultationPackage();
+        Consultant con = entity.getConsultant();
+        return CartItemDto.builder()
+                .packageId(pkg.getId())
+                .packageName(pkg.getName())
+                .price(pkg.getPrice())
+                .duration(pkg.getDuration())
+                .quantity(entity.getQuantity())
+                .consultantId(con != null ? con.getId() : null)
+                .consultantName(con != null ? con.getConsultantName() : null)
+                .preferredDate(entity.getPreferredDate())
+                .preferredTime(entity.getPreferredTime())
+                .build();
+    }
+
+    @Override
+    public void add(Integer packageId) {
+        Integer accountId = getCurrentAccountId();
+
+        // 1. Nhánh GUEST -> Lưu RAM
+        if (accountId == null) {
+            CartItemDto existing = guestItems.get(packageId);
+            if (existing != null) {
+                existing.setQuantity(existing.getQuantity() + 1);
+            } else {
+                ConsultationPackage pkg = consultationService.getPackageById(packageId);
+                if (pkg != null) {
+                    guestItems.put(packageId, CartItemDto.builder()
+                            .packageId(pkg.getId())
+                            .packageName(pkg.getName())
+                            .price(pkg.getPrice())
+                            .duration(pkg.getDuration())
+                            .quantity(1)
+                            .build());
+                }
+            }
+            return;
+        }
+
+        // 2. Nhánh CUSTOMER -> Lưu DB
+        CartItem entity = cartItemRepo
+                .findByAccountIdAndConsultationPackageId(accountId, packageId)
+                .orElse(null);
+
+        if (entity != null) {
+            entity.setQuantity(entity.getQuantity() + 1);
+            entity.setUpdatedAt(LocalDateTime.now());
+            cartItemRepo.save(entity);
+        } else {
+            ConsultationPackage pkg = consultationService.getPackageById(packageId);
+            if (pkg != null) {
+                Account accRef = accountRepo.getReferenceById(accountId);
+                CartItem newEntity = CartItem.builder()
+                        .account(accRef)
+                        .consultationPackage(pkg)
+                        .quantity(1)
+                        .updatedAt(LocalDateTime.now())
+                        .build();
+                cartItemRepo.save(newEntity);
+            }
+        }
+    }
+
+    @Override
+    public void remove(Integer packageId) {
+        Integer accountId = getCurrentAccountId();
+        if (accountId == null) {
+            guestItems.remove(packageId);
+        } else {
+            cartItemRepo.deleteByAccountIdAndConsultationPackageId(accountId, packageId);
+        }
+    }
+
+    @Override
+    public void update(Integer packageId, int quantity) {
+        Integer accountId = getCurrentAccountId();
+        if (accountId == null) {
+            CartItemDto item = guestItems.get(packageId);
+            if (item != null) {
+                if (quantity <= 0)
+                    guestItems.remove(packageId);
+                else
+                    item.setQuantity(quantity);
+            }
+            return;
+        }
+
+        if (quantity <= 0) {
+            cartItemRepo.deleteByAccountIdAndConsultationPackageId(accountId, packageId);
+        } else {
+            cartItemRepo.findByAccountIdAndConsultationPackageId(accountId, packageId)
+                    .ifPresent(entity -> {
+                        entity.setQuantity(quantity);
+                        entity.setUpdatedAt(LocalDateTime.now());
+                        cartItemRepo.save(entity);
+                    });
+        }
+    }
+
+    @Override
+    public void updateSchedule(Integer packageId, Integer consultantId, String consultantName,
+            LocalDate preferredDate, String preferredTime) {
+        Integer accountId = getCurrentAccountId();
+        if (accountId == null) {
+            CartItemDto item = guestItems.get(packageId);
+            if (item != null) {
+                item.setConsultantId(consultantId);
+                item.setConsultantName(consultantName);
+                item.setPreferredDate(preferredDate);
+                item.setPreferredTime(preferredTime);
+            }
+            return;
+        }
+
+        cartItemRepo.findByAccountIdAndConsultationPackageId(accountId, packageId)
+                .ifPresent(entity -> {
+                    Consultant con = (consultantId != null)
+                            ? consultationService.getConsultantById(consultantId)
+                            : null;
+                    entity.setConsultant(con);
+                    entity.setPreferredDate(preferredDate);
+                    entity.setPreferredTime(preferredTime);
+                    entity.setUpdatedAt(LocalDateTime.now());
+                    cartItemRepo.save(entity);
+                });
+    }
+
+    @Override
+    public void clear() {
+        Integer accountId = getCurrentAccountId();
+        if (accountId == null) {
+            guestItems.clear();
+        } else {
+            cartItemRepo.deleteByAccountId(accountId);
+        }
+    }
+
+    @Override
+    public Collection<CartItemDto> getItems() {
+        Integer accountId = getCurrentAccountId();
+        if (accountId == null) {
+            return guestItems.values();
+        }
+        return cartItemRepo.findByAccountIdOrderByIdAsc(accountId)
+                .stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Override
+    public int getTotalCount() {
+        return getItems().stream()
+            .filter(Objects::nonNull)
+            .mapToInt(item -> item.getQuantity())
+            .sum();
+    }
+
+    @Override
+    public BigDecimal getTotalAmount() {
+        return getItems().stream()
+            .filter(Objects::nonNull)
+            .map(item -> item.getSubtotal())
+            .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
+
+    }
+
+    // --- BƯỚC 4: Gộp giỏ RAM của Guest vào DB khi vừa đăng nhập ---
+    @Override
+    @Transactional
+    public void mergeGuestCartToDb(Integer accountId) {
+        
+        if (accountId == null || guestItems.isEmpty()) {
+            return;
+        }
+
+        Account accRef = accountRepo.getReferenceById(accountId);
+
+        for (CartItemDto guestItem : guestItems.values()) {
+            Integer pkgId = guestItem.getPackageId();
+            com.edu.project.entity.CartItem dbEntity = cartItemRepo
+                    .findByAccountIdAndConsultationPackageId(accountId, pkgId)
+                    .orElse(null);
+
+            Consultant con = (guestItem.getConsultantId() != null)
+                    ? consultationService.getConsultantById(guestItem.getConsultantId())
+                    : null;
+
+            if (dbEntity != null) {
+                // Đã có trong DB -> Cộng dồn số lượng, giữ lịch mới nếu Guest có chọn
+                dbEntity.setQuantity(dbEntity.getQuantity() + guestItem.getQuantity());
+                if (con != null)
+                    dbEntity.setConsultant(con);
+                if (guestItem.getPreferredDate() != null)
+                    dbEntity.setPreferredDate(guestItem.getPreferredDate());
+                if (guestItem.getPreferredTime() != null)
+                    dbEntity.setPreferredTime(guestItem.getPreferredTime());
+                dbEntity.setUpdatedAt(LocalDateTime.now());
+                cartItemRepo.save(dbEntity);
+            } else {
+                // Chưa có trong DB -> Insert mới
+                ConsultationPackage pkg = consultationService.getPackageById(pkgId);
+                if (pkg != null) {
+                    com.edu.project.entity.CartItem newEntity = com.edu.project.entity.CartItem.builder()
+                            .account(accRef)
+                            .consultationPackage(pkg)
+                            .quantity(guestItem.getQuantity())
+                            .consultant(con)
+                            .preferredDate(guestItem.getPreferredDate())
+                            .preferredTime(guestItem.getPreferredTime())
+                            .updatedAt(LocalDateTime.now())
+                            .build();
+                    cartItemRepo.save(newEntity);
+                }
+            }
+        }
+
+        // Gộp xong thì dọn sạch giỏ tạm trên RAM
+        guestItems.clear();
+    }
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\cookie\CookieService.java
+========================================
 package com.edu.project.service.cookie;
 
 
@@ -2189,6 +2891,9 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
 import java.util.Base64;
@@ -2202,6 +2907,18 @@ public class CookieService {
     @Autowired
     private HttpServletResponse response;
 
+    // Đọc giá trị chuỗi của Cookie (không giải mã Base64)
+    public String getRawValue(String name) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (cookie.getName().equalsIgnoreCase(name)) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return "";
+    }
     // Đọc đối tượng Cookie theo tên
     public Cookie get(String name) {
         Cookie[] cookies = request.getCookies();
@@ -2238,12 +2955,41 @@ public class CookieService {
     public void remove(String name) {
         add(name, "", 0);
     }
+
+
+
+
+
+    // Trong class CookieService:
+    @Value ("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    public void addSecureCookie(String name, String value, int maxAgeSeconds) {
+        ResponseCookie cookie = ResponseCookie.from(name, value)
+                .httpOnly(true)          // Chặn JavaScript (XSS) đọc cookie
+                .secure(cookieSecure)    // Chỉ gửi qua HTTPS (khi bật true)
+                .sameSite("Lax")       // Chống CSRF, vẫn giữ phiên khi bấm link từ email
+                .path("/")
+                .maxAge(maxAgeSeconds)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    public void removeSecureCookie(String name) {
+        ResponseCookie cookie = ResponseCookie.from(name, "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\file\FileService.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\file\FileService.java
+========================================
 package com.edu.project.service.file;
 
 
@@ -2255,10 +3001,9 @@ public interface FileService {
     byte[] read(String name, String folder);
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\file\FileServiceImpl.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\file\FileServiceImpl.java
+========================================
 package com.edu.project.service.file;
 
 import org.springframework.stereotype.Service;
@@ -2309,26 +3054,25 @@ public class FileServiceImpl implements FileService {
 }
 
 
-==================================================
-FILE: src\main\java\com\edu\project\service\mail\MailService.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\mail\MailService.java
+========================================
 package com.edu.project.service.mail;
 
-import com.edu.project.dto.MailInfo;
+import com.edu.project.dto.MailInfoDto;
 import com.edu.project.entity.Account;
-import com.edu.project.dto.BookingRecord;
+import com.edu.project.dto.BookingRecordDto;
 
 import jakarta.mail.MessagingException;
 
 public interface MailService {
-    void send(MailInfo mail) throws MessagingException;
-    void queue(MailInfo mail);
+    void send(MailInfoDto mail) throws MessagingException;
+    void queue(MailInfoDto mail);
     default void queue(String to, String subject, String body) {
-        this.queue(MailInfo.builder().to(to).subject(subject).body(body).build());
+        this.queue(MailInfoDto.builder().to(to).subject(subject).body(body).build());
     }
     
-    void sendBookingConfirmation(BookingRecord record);
+    void sendBookingConfirmation(BookingRecordDto record);
     void sendOtpVerification(String toEmail, String fullName, String otpCode);
     void sendWelcomeAccount(Account account);
     void sendForgotPassword(Account account, String newPassword);
@@ -2336,10 +3080,9 @@ public interface MailService {
 }
 
 
-==================================================
-FILE: src\main\java\com\edu\project\service\mail\MailServiceImpl.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\mail\MailServiceImpl.java
+========================================
 package com.edu.project.service.mail;
 
 import java.io.File;
@@ -2353,9 +3096,9 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.edu.project.dto.MailInfo;
+import com.edu.project.dto.MailInfoDto;
 import com.edu.project.entity.Account;
-import com.edu.project.dto.BookingRecord;
+import com.edu.project.dto.BookingRecordDto;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -2369,10 +3112,10 @@ public class MailServiceImpl implements MailService {
     private JavaMailSender mailSender;
 
     // Dùng synchronizedList để an toàn khi nhiều người đặt lịch cùng lúc
-    private final List<MailInfo> queueList = Collections.synchronizedList(new ArrayList<>());
+    private final List<MailInfoDto> queueList = Collections.synchronizedList(new ArrayList<>());
 
     @Override
-    public void send(MailInfo mail) throws MessagingException {
+    public void send(MailInfoDto mail) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "utf-8");
 
@@ -2404,7 +3147,7 @@ public class MailServiceImpl implements MailService {
     }
 
     @Override
-    public void queue(MailInfo mail) {
+    public void queue(MailInfoDto mail) {
         queueList.add(mail);
     }
 
@@ -2412,7 +3155,7 @@ public class MailServiceImpl implements MailService {
     @Scheduled(fixedDelay = 3000)
     public void runBackgroundMailWorker() {
         while (!queueList.isEmpty()) {
-            MailInfo mail = queueList.remove(0); // remove và return element
+            MailInfoDto mail = queueList.remove(0); // remove và return element
             try {
                 this.send(mail);
                 System.out.println("✅ [MailService] Đã gửi mail thành công tới: " + mail.getTo());
@@ -2427,7 +3170,7 @@ public class MailServiceImpl implements MailService {
     // =========================================================================
 
     @Override
-    public void sendBookingConfirmation(BookingRecord record) {
+    public void sendBookingConfirmation(BookingRecordDto record) {
         if (record == null || record.getEmail() == null)
             return;
 
@@ -2512,10 +3255,9 @@ public class MailServiceImpl implements MailService {
 }
 
 
-==================================================
-FILE: src\main\java\com\edu\project\service\notify\EmailNotifyImpl.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\notify\EmailNotifyImpl.java
+========================================
 package com.edu.project.service.notify;
 
 import org.springframework.stereotype.Service;
@@ -2528,20 +3270,18 @@ public class EmailNotifyImpl implements NotificationService {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\notify\NotificationService.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\notify\NotificationService.java
+========================================
 package com.edu.project.service.notify;
 
 public interface NotificationService {
     String sendNotify(String recipient, String message);
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\notify\SmsNotifyImpl.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\notify\SmsNotifyImpl.java
+========================================
 package com.edu.project.service.notify;
 
 import org.springframework.stereotype.Service;
@@ -2554,10 +3294,9 @@ public class SmsNotifyImpl implements NotificationService {
     }
 }
 
-==================================================
-FILE: src\main\java\com\edu\project\service\notify\WebNotifyImpl.java
-==================================================
-
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\notify\WebNotifyImpl.java
+========================================
 package com.edu.project.service.notify;
 
 import org.springframework.stereotype.Service;
@@ -2570,21 +3309,143 @@ public class WebNotifyImpl implements NotificationService {
     }
 }
 
-==================================================
-FILE: src\test\java\com\edu\project\EduApplicationTests.java
-==================================================
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\service\rememberMe\RememberMeService.java
+========================================
+package com.edu.project.service.rememberMe;
 
-package com.edu.project;
+import com.edu.project.dto.UserInfoDto;
+import com.edu.project.entity.Account;
+import com.edu.project.entity.PersistentLogin;
+import com.edu.project.repo.PersistentLoginRepo;
+import com.edu.project.service.cookie.CookieService;
+import com.edu.project.utils.TokenUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import java.time.LocalDateTime;
 
-@SpringBootTest
-class EduApplicationTests {
+@Service
+public class RememberMeService {
 
-	@Test
-	void contextLoads() {
-	}
+    public static final String COOKIE_NAME = "remember_me";
+    public static final int EXPIRE_DAYS = 10;
+    public static final int EXPIRE_SECONDS = EXPIRE_DAYS * 24 * 60 * 60;
 
+    @Autowired
+    private PersistentLoginRepo persistentLoginRepo;
+
+    @Autowired
+    private CookieService cookieService;
+
+    // 1. Cấp Series + Token mới khi user đăng nhập và tick Remember Me
+    public void createRememberMe(Account account) {
+        // Account accRef = accountRepo.getReferenceById(userInfo.getId()); // Không chạy SELECT
+        //Thay vì gọi findById (tốn thêm 1 câu SELECT xuống DB), bạn dùng getReferenceById để JPA tạo một đối tượng proxy nhẹ chỉ chứa đúng id:
+
+        String series = TokenUtil.generateToken();
+        String rawToken = TokenUtil.generateToken();
+
+        PersistentLogin record = PersistentLogin.builder()
+                .series(series)
+                .account(account)
+                .tokenHash(TokenUtil.sha256(rawToken)) // Mức 1: Chỉ lưu hash vào DB
+                .lastUsed(LocalDateTime.now())
+                .expiresAt(LocalDateTime.now().plusDays(EXPIRE_DAYS))
+                .build();
+
+        persistentLoginRepo.save(record);
+        // Mức 2: Gửi xuống Cookie đủ 3 cờ bảo mật
+        cookieService.addSecureCookie(COOKIE_NAME, series + ":" + rawToken, EXPIRE_SECONDS);
+    }
+
+    // 2. Xác thực + Xoay vòng Token + Phát hiện đánh cắp (Mức 3 & 4)
+    @Transactional
+    public UserInfoDto autoLoginAndRotate(String cookieValue) {
+        if (cookieValue == null || !cookieValue.contains(":")) {
+            return null;
+        }
+        //Step1: Server send ->  Set-Cookie: remember_me=550e8400-e29b-41d4-a716-446655440000:9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d; Path=/; Max-Age=864000; HttpOnly; SameSite=Lax
+        //Setp2: Client send -> Cookie: remember_me=550e8400-e29b-41d4-a716-446655440000:9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+        //Step3: Server check -> 550e8400-e29b-41d4-a716-446655440000:9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+        String[] parts = cookieValue.split(":", 2);
+        String series = parts[0];
+        String rawToken = parts[1];
+
+        PersistentLogin record = persistentLoginRepo.findById(series).orElse(null);
+        if (record == null) {
+            cookieService.removeSecureCookie(COOKIE_NAME);
+            return null;
+        }
+
+        // Kiểm tra hết hạn hoặc tài khoản bị khóa
+        Account acc = record.getAccount();
+        if (record.getExpiresAt().isBefore(LocalDateTime.now()) || !Boolean.TRUE.equals(acc.getActive())) {
+            persistentLoginRepo.delete(record);
+            cookieService.removeSecureCookie(COOKIE_NAME);
+            return null;
+        }
+
+        // MỨC 4: CÙNG SERIES NHƯNG SAI TOKEN -> PHÁT HIỆN BỊ ĐÁNH CẮP!
+        String incomingHash = TokenUtil.sha256(rawToken);
+        if (!record.getTokenHash().equals(incomingHash)) {
+            System.err.println(">>> [SECURITY ALERT] Phát hiện nghi vấn đánh cắp Remember-Me token của user: " + acc.getUsername());
+            // Xóa sạch toàn bộ phiên Remember Me trên MỌI thiết bị của user này
+            persistentLoginRepo.deleteByAccountId(acc.getId());
+            cookieService.removeSecureCookie(COOKIE_NAME);
+            return null;
+
+        }
+
+        // MỨC 3: KHỚP HOÀN TOÀN -> XOAY VÒNG TOKEN MỚI (giữ nguyên Series)
+        String newRawToken = TokenUtil.generateToken();
+        record.setTokenHash(TokenUtil.sha256(newRawToken));
+        record.setLastUsed(LocalDateTime.now());
+        record.setExpiresAt(LocalDateTime.now().plusDays(EXPIRE_DAYS));
+        persistentLoginRepo.save(record);
+
+        cookieService.addSecureCookie(COOKIE_NAME, series + ":" + newRawToken, EXPIRE_SECONDS);
+        return UserInfoDto.fromAccount(acc);
+    }
+
+    // 3. Xóa phiên của đúng thiết bị hiện tại khi Logout
+    public void clearCurrentDevice(String cookieValue) {
+        if (cookieValue != null && cookieValue.contains(":")) {
+            String series = cookieValue.split(":", 2)[0];
+            persistentLoginRepo.deleteById(series);
+        }
+        cookieService.removeSecureCookie(COOKIE_NAME);
+    }
+}
+
+========================================
+FILE: A:\JAVA\DevNanCao\asm\edu\src\main\java\com\edu\project\utils\TokenUtil.java
+========================================
+package com.edu.project. utils;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.UUID;
+
+public class TokenUtil {
+
+    // Tạo chuỗi ngẫu nhiên (dùng cho cả Series và Token)
+    public static String generateToken() {
+        return UUID.randomUUID().toString();
+    }
+
+    // Băm SHA-256 ra chuỗi Hex 64 ký tự (Java 17+)
+    public static String sha256(String rawValue) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(rawValue.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("Không tìm thấy thuật toán SHA-256", e);
+        }
+    }
 }
 

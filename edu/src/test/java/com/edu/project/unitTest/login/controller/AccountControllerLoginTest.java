@@ -1,7 +1,7 @@
 package com.edu.project.unitTest.login.controller;
 
 import com.edu.project.controller.AccountController;
-import com.edu.project.dto.UserInfo;
+import com.edu.project.dto.UserInfoDto;
 import com.edu.project.entity.Account;
 import com.edu.project.service.AccountService;
 import com.edu.project.service.cookie.CookieService;
@@ -70,8 +70,8 @@ class AccountControllerLoginTest {
         .thenReturn(student);
   }
 
-  private UserInfo currentUser() {
-    return (UserInfo) session.getAttribute("currentUser");
+  private UserInfoDto currentUser() {
+    return (UserInfoDto) session.getAttribute("currentUser");
   }
 
   // ========== TEST METHODS ==========
@@ -229,7 +229,7 @@ class AccountControllerLoginTest {
 
     // Arrange
     session.setAttribute(
-        "currentUser", UserInfo.fromAccount(student));
+        "currentUser", UserInfoDto.fromAccount(student));
 
     // Act
     String result = controller.logout(session);
