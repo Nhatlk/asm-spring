@@ -23,6 +23,8 @@ public class TestListener implements ITestListener {
 
     private static final Logger failureLog = LogManager.getLogger("FailureDetails");
 
+    private static final Object SUMMARY_LOCK = new Object();
+
     // =====================================
     // TEST LIFECYCLE
     // =====================================
@@ -36,9 +38,9 @@ public class TestListener implements ITestListener {
 
         log.info(
                 "[BROWSER] {}",
-                System.getProperty("browser", "chrome"));
+                resolveBrowser(context));
     }
-  
+
     @Override
     public void onTestStart(ITestResult result) {
 
@@ -93,8 +95,7 @@ public class TestListener implements ITestListener {
         String screenshot = captureScreenshot(
                 result, testClass, testName);
 
-        long duration = result.getEndMillis()
-                - result.getStartMillis();
+        long duration = result.getEndMillis() - result.getStartMillis();
 
         failureLog.error("""
 
@@ -155,6 +156,26 @@ public class TestListener implements ITestListener {
     // HELPER METHODS
     // =====================================
 
+    private String resolveBrowser(ITestContext context) {
+
+        if (context != null && context.getCurrentXmlTest() != null) {
+            String xmlBrowser = context.getCurrentXmlTest()
+                    .getLocalParameters()
+                    .get("xmlBrowser");
+
+            if (xmlBrowser != null && !xmlBrowser.isBlank()) {
+                return xmlBrowser.trim();
+            }
+        }
+
+        String configBrowser = ConfigurationReader.getProperty("browser");
+        if (configBrowser != null && !configBrowser.isBlank()) {
+            return configBrowser.trim();
+        }
+
+        return System.getProperty("browser", "chrome");
+    }
+
     private String getTestName(ITestResult result) {
 
         Object[] parameters = result.getParameters();
@@ -211,6 +232,8 @@ public class TestListener implements ITestListener {
                 ? 0
                 : passed * 100.0 / (passed + failed);
 
+        String browser = resolveBrowser(context);
+
         StringBuilder report = new StringBuilder();
 
         report.append("""
@@ -224,8 +247,7 @@ public class TestListener implements ITestListener {
                 .append("\n");
 
         report.append("Browser: ")
-                .append(
-                        System.getProperty("browser", "chrome"))
+                .append(browser)
                 .append("\n");
 
         report.append("Total: ")
@@ -262,22 +284,22 @@ public class TestListener implements ITestListener {
 
         log.info("\n{}", report.toString());
 
-        try {
+        synchronized (SUMMARY_LOCK) {
+            try {
+                Files.createDirectories(
+                        TestRunContext.getRunDirectory());
 
-            Files.createDirectories(
-                    TestRunContext.getRunDirectory());
+                Files.writeString(
+                        TestRunContext.getSummaryFile(),
+                        report.toString(),
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.APPEND);
 
-            Files.writeString(
-                    TestRunContext.getSummaryFile(),
-                    report.toString(),
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.APPEND);
-
-        } catch (IOException e) {
-
-            log.error(
-                    "Không thể ghi Summary: {}",
-                    e.getMessage());
+            } catch (IOException e) {
+                log.error(
+                        "Không thể ghi Summary: {}",
+                        e.getMessage());
+            }
         }
     }
 }

@@ -1,0 +1,42 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+                                    <!--paralled ="class" đổi thành tests  -->
+<suite name="CareerPath Parallel Suite" parallel="tests" thread-count="2">
+    <!-- <test name="Selenium Tests">
+        <packages>
+            <package name="com.edu.selenium.tests"/>
+        </packages>
+    </test> -->
+    <!-- thêm edge parallel excution  và thay đổi thẻ test 1 chút-->
+    <test name="Chrome Tests">
+        <parameter name="browser" value="chrome"/>
+        <packages>
+            <package name="com.edu.selenium.tests"/>
+        </packages>
+    </test>
+    <test name="Edge Tests">
+        <parameter name="browser" value="edge"/>
+        <packages>
+            <package name="com.edu.selenium.tests"/>
+        </packages>
+    </test>
+</suite>
+
+<!-- define thuộc tính parallel:
+failse: chạy tuần tự dùng đúng 1 browser duy nhất
+true: chạy song song
+tests: chạy song song mỗi  test 1 browser 
+class: mỗi class 1 browser
+method: mỗi method 1 browser
+
+question:
+tôi có 2 class
+nếu tôi đổi parallel thành class thì chrome chạy first class còn edge chạy secon class nhỉ?
+Nếu bạn giữ nguyên 2 thẻ <test> như hiện tại và đổi thành parallel="classes", TestNG sẽ vẫn
+chạy tuần tự từng thẻ <test>, nghĩa là chạy xong hết cả 2 class trên Chrome rồi mới chạy cả 2 class trên Edge.
+
+Khi để parallel="classes" (với cấu trúc 2 thẻ <test> hiện tại)
+• Bước 1: TestNG vào thẻ <test name="Chrome Tests"> trước. Nó mở 2 trình duyệt Chrome cùng lúc: Chrome 1 chạy FirstClass, Chrome 2 chạy SecondClass.
+• Bước 2: Sau khi Chrome chạy xong hoàn toàn cả 2 class, TestNG mới chuyển sang thẻ <test name="Edge Tests">, mở 2 trình duyệt Edge cùng lúc để chạy FirstClass và SecondClass.
+Do đó, để mỗi trình duyệt chạy một class riêng biệt cùng lúc, bạn bắt buộc phải tách thành 2 thẻ <test> và đặt parallel="tests"
+
+-->
